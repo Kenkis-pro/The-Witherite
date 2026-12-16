@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_scrap"
+    },
+    {
+      "item": "witherite:witherite"
+    },
+    {
+      "item": "witherite:witherite"
+    }
+  ],
+  "result": {
+    "item": "witherite:witherite_ingot",
+    "count": 5
+  }
+}

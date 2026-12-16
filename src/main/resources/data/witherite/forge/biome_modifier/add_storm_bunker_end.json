@@ -1,0 +1,8 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_end",
+  "features": [
+    "witherite:storm_bunker_end"
+  ],
+  "step": "surface_structures"
+}

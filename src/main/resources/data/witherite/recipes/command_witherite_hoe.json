@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "witherite:witherite_hoe" },
+    { "item": "witherstormmod:command_block_book" },
+    { "item": "witherite:star_of_witherite" }
+  ],
+  "result": { "item": "witherite:command_witherite_hoe" }
+}

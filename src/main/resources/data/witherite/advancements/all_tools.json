@@ -1,0 +1,25 @@
+{
+  "parent": "witherite:command_tool",
+  "display": {
+    "icon": { "item": "witherite:command_witherite_axe" },
+    "title": { "translate": "advancements.witherite.all_tools.title" },
+    "description": { "translate": "advancements.witherite.all_tools.description" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "all_tools": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": [ "witherite:command_witherite_sword" ] },
+          { "items": [ "witherite:command_witherite_pickaxe" ] },
+          { "items": [ "witherite:command_witherite_axe" ] },
+          { "items": [ "witherite:command_witherite_shovel" ] },
+          { "items": [ "witherite:command_witherite_hoe" ] }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "parent": "witherite:stormbreaker",
+  "display": {
+    "icon": { "item": "witherite:storm_forge" },
+    "title": { "translate": "advancements.witherite.forge.title" },
+    "description": { "translate": "advancements.witherite.forge.description" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_forge": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": [ "witherite:storm_forge" ] } ] }
+    }
+  }
+}

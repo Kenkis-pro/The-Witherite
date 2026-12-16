@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NWN",
+    "NFN",
+    "NWN"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "W": {
+      "item": "witherite:stormite"
+    },
+    "F": {
+      "item": "witherstormmod:formidibomb"
+    }
+  },
+  "result": {
+    "item": "witherite:debris_key"
+  }
+}

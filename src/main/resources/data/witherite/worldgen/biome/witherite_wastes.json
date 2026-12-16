@@ -1,0 +1,56 @@
+{
+  "temperature": 0.4,
+  "downfall": 0.0,
+  "has_precipitation": false,
+  "effects": {
+    "sky_color": 7368816,
+    "fog_color": 4210752,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 1200,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {
+    "monster": [
+      { "type": "witherstormmod:sickened_zombie", "weight": 30, "minCount": 2, "maxCount": 4 },
+      { "type": "witherstormmod:sickened_skeleton", "weight": 30, "minCount": 2, "maxCount": 4 },
+      { "type": "witherstormmod:sickened_spider", "weight": 15, "minCount": 1, "maxCount": 2 },
+      { "type": "witherstormmod:sickened_creeper", "weight": 12, "minCount": 1, "maxCount": 2 },
+      { "type": "witherstormmod:tainted_slime", "weight": 20, "minCount": 1, "maxCount": 2 },
+      { "type": "minecraft:wither_skeleton", "weight": 30, "minCount": 1, "maxCount": 2 },
+      { "type": "minecraft:blaze", "weight": 10, "minCount": 1, "maxCount": 2 }
+    ],
+    "creature": [],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [ "witherite:human_ruins" ],
+    [],
+    [ "witherite:witherite_ore_dim", "witherite:stormite_ore_dim" ],
+    [],
+    [],
+    [ "minecraft:patch_dead_bush" ],
+    [ "witherite:tainted_surface" ]
+  ]
+}

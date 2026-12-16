@@ -1,0 +1,17 @@
+{
+  "parent": "witherite:root",
+  "display": {
+    "icon": { "item": "witherite:witherite_ingot" },
+    "title": { "translate": "advancements.witherite.ingot.title" },
+    "description": { "translate": "advancements.witherite.ingot.description" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": [ "witherite:witherite_ingot" ] } ] }
+    }
+  }
+}

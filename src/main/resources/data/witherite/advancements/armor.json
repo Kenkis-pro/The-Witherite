@@ -1,0 +1,17 @@
+{
+  "parent": "witherite:ingot",
+  "display": {
+    "icon": { "item": "witherite:witherite_chestplate" },
+    "title": { "translate": "advancements.witherite.armor.title" },
+    "description": { "translate": "advancements.witherite.armor.description" },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_chestplate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": [ "witherite:witherite_chestplate" ] } ] }
+    }
+  }
+}

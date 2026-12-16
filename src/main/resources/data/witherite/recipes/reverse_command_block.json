@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FS",
+    "CW"
+  ],
+  "key": {
+    "F": {
+      "item": "witherite:storm_forge"
+    },
+    "S": {
+      "item": "witherite:star_of_witherite"
+    },
+    "C": {
+      "item": "minecraft:command_block"
+    },
+    "W": {
+      "item": "witherite:witherite"
+    }
+  },
+  "result": {
+    "item": "witherite:reverse_command_block"
+  }
+}

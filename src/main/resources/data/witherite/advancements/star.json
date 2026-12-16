@@ -1,0 +1,17 @@
+{
+  "parent": "witherite:reverse_block",
+  "display": {
+    "icon": { "item": "witherite:star_of_witherite" },
+    "title": { "translate": "advancements.witherite.star.title" },
+    "description": { "translate": "advancements.witherite.star.description" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_star": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": [ "witherite:star_of_witherite" ] } ] }
+    }
+  }
+}

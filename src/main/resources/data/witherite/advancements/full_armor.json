@@ -1,0 +1,24 @@
+{
+  "parent": "witherite:armor",
+  "display": {
+    "icon": { "item": "witherite:witherite_helmet" },
+    "title": { "translate": "advancements.witherite.full_armor.title" },
+    "description": { "translate": "advancements.witherite.full_armor.description" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "full_set": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": [ "witherite:witherite_helmet" ] },
+          { "items": [ "witherite:witherite_chestplate" ] },
+          { "items": [ "witherite:witherite_leggings" ] },
+          { "items": [ "witherite:witherite_boots" ] }
+        ]
+      }
+    }
+  }
+}

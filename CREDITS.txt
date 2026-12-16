@@ -1,0 +1,41 @@
+The Witherite, for CWSM — Credits
+=================================
+
+Author
+------
+kenkus (GitHub: Kenkis-pro) — author of The Witherite.
+
+Cracker's Wither Storm Mod
+--------------------------
+nonamecrackers2 — creator of Cracker's Wither Storm Mod and CrackersLib.
+
+The Witherite is an unofficial addon for Cracker's Wither Storm Mod.
+It would not exist without CWSM and its API.
+
+Special thanks to nonamecrackers2 for the permission to publish this addon
+on Modrinth with proper credits and a link to the original mod:
+
+    "This is cool and go ahead" — nonamecrackers2, December 15, 2026
+
+Original mod:
+  - Modrinth:   https://modrinth.com/mod/crackers-wither-storm-mod
+  - CurseForge: https://www.curseforge.com/minecraft/mc-mods/crackers-wither-storm-mod
+
+Assets notice:
+  Wither Storm entity textures in this addon
+  (assets/witherite/textures/entity/wither_storm/...) are modified versions
+  of textures from Cracker's Wither Storm Mod and are used with permission
+  from nonamecrackers2. Cracker's Wither Storm Mod and CrackersLib are the
+  property of their respective authors; their jars are not redistributed
+  in this repository.
+
+Minecraft & Forge
+-----------------
+Minecraft is a trademark of Mojang Studios / Microsoft.
+Minecraft Forge is developed by Forge Development LLC and contributors.
+The Forge MDK build script boilerplate is used under LGPL-2.1.
+
+License
+-------
+The Witherite's original code and assets are All Rights Reserved.
+See LICENSE.txt for details.

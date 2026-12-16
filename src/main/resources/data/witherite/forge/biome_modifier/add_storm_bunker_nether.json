@@ -1,0 +1,8 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_nether",
+  "features": [
+    "witherite:storm_bunker_nether"
+  ],
+  "step": "surface_structures"
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "witherite:block/reverse_command_block"
+    }
+  }
+}

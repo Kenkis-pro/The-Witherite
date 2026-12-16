@@ -1,0 +1,17 @@
+{
+  "parent": "witherite:root",
+  "display": {
+    "icon": { "item": "witherite:witherite_apple" },
+    "title": { "translate": "advancements.witherite.apple.title" },
+    "description": { "translate": "advancements.witherite.apple.description" },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "ate_apple": {
+      "trigger": "minecraft:consume_item",
+      "conditions": { "item": { "items": [ "witherite:witherite_apple" ] } }
+    }
+  }
+}

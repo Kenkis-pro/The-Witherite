@@ -1,0 +1,19 @@
+{
+  "parent": "witherite:root",
+  "display": {
+    "icon": { "item": "witherite:witherite" },
+    "title": { "translate": "advancements.witherite.rich.title" },
+    "description": { "translate": "advancements.witherite.rich.description" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "stack": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [ { "items": [ "witherite:witherite" ], "count": { "min": 64 } } ]
+      }
+    }
+  }
+}

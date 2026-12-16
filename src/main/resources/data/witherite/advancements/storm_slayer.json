@@ -1,0 +1,17 @@
+{
+  "parent": "witherite:stormbreaker",
+  "display": {
+    "icon": { "item": "minecraft:nether_star" },
+    "title": { "translate": "advancements.witherite.storm_slayer.title" },
+    "description": { "translate": "advancements.witherite.storm_slayer.description" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "kill_storm": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": { "entity": { "type": "witherstormmod:wither_storm" } }
+    }
+  }
+}

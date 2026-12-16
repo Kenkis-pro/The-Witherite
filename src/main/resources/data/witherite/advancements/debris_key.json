@@ -1,0 +1,17 @@
+{
+  "parent": "witherite:root",
+  "display": {
+    "icon": { "item": "witherite:debris_key" },
+    "title": { "translate": "advancements.witherite.debris_key.title" },
+    "description": { "translate": "advancements.witherite.debris_key.description" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_key": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": [ "witherite:debris_key" ] } ] }
+    }
+  }
+}

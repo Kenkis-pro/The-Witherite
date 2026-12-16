@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IXI",
+    "IXI",
+    "XXX"
+  ],
+  "key": {
+    "I": {
+      "item": "witherite:witherite_ingot"
+    },
+    "X": {
+      "item": "witherite:witherite_apple"
+    }
+  },
+  "result": {
+    "item": "witherite:witherite_apple"
+  }
+}

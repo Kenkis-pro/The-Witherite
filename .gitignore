@@ -1,0 +1,37 @@
+# Gradle / build output
+build/
+.gradle/
+out/
+classes/
+/repo/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+
+# Local toolchains, dev tools and vendored third-party jars (not redistributable)
+tools/
+libs/
+witherstormmod-*.jar
+*.mmd
+
+# Forge MDK boilerplate changelog (not part of the mod)
+/changelog.txt
+
+# Secrets
+.env
+*.token
+modrinth-token.txt
+
+# Logs and temp
+run/
+run-data/
+logs/
+*.log
+crash-reports/

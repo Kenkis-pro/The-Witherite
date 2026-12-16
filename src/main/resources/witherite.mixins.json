@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.thewitherite.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "WitherStormEntityMixin",
+    "WitherStormSegmentEntityAccessor"
+  ],
+  "client": [
+    "AbstractWitherStormRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

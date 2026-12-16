@@ -1,0 +1,64 @@
+package com.thewitherite.registry;
+
+import com.thewitherite.WitheriteMod;
+import com.thewitherite.block.RubbleDoorBlock;
+import com.thewitherite.block.ReverseCommandBlock;
+import com.thewitherite.block.StormForgeBlock;
+import com.thewitherite.block.StormiteBlock;
+import com.thewitherite.block.WitheritePortalBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ModBlocks {
+    public static final DeferredRegister<Block> BLOCKS =
+            DeferredRegister.create(ForgeRegistries.BLOCKS, WitheriteMod.MOD_ID);
+
+    public static final RegistryObject<Block> WITHERITE_BLOCK = BLOCKS.register("witherite_block",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.NETHERITE_BLOCK)
+                    .strength(50.0F, 1200.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.NETHERITE_BLOCK)));
+
+    public static final RegistryObject<Block> WITHERITE_ORE = BLOCKS.register("witherite_ore",
+            () -> new DropExperienceBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_DIAMOND_ORE)
+                    .strength(30.0F, 1200.0F)
+                    .requiresCorrectToolForDrops(),
+                    UniformInt.of(3, 7)));
+
+    public static final RegistryObject<Block> STORMITE_BLOCK = BLOCKS.register("stormite_block",
+            () -> new StormiteBlock(BlockBehaviour.Properties.copy(Blocks.AMETHYST_BLOCK)
+                    .strength(35.0F, 1200.0F)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(state -> 4)
+                    .sound(SoundType.AMETHYST_CLUSTER)));
+
+    public static final RegistryObject<Block> RUBBLE_DOOR = BLOCKS.register("rubble_door",
+            () -> new RubbleDoorBlock(BlockBehaviour.Properties.copy(Blocks.IRON_DOOR)
+                    .strength(-1.0F, 3_600_000.0F)
+                    .noLootTable()
+                    .sound(SoundType.NETHERITE_BLOCK),
+                    BlockSetType.IRON));
+
+    public static final RegistryObject<Block> STORM_FORGE = BLOCKS.register("storm_forge",
+            () -> new StormForgeBlock(BlockBehaviour.Properties.copy(Blocks.NETHERITE_BLOCK)
+                    .strength(60.0F, 1200.0F)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(state -> 13)));
+
+    public static final RegistryObject<Block> REVERSE_COMMAND_BLOCK = BLOCKS.register("reverse_command_block",
+            () -> new ReverseCommandBlock());
+
+    public static final RegistryObject<Block> WITHERITE_PORTAL = BLOCKS.register("witherite_portal",
+            () -> new WitheritePortalBlock());
+
+    private ModBlocks() {
+    }
+}

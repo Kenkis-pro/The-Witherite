@@ -1,0 +1,19 @@
+The Witherite, for CWSM
+Copyright (c) 2026 kenkus (GitHub: Kenkis-pro). All Rights Reserved.
+
+No part of this mod's original code or assets may be copied, modified,
+redistributed, or republished in any form without prior written permission
+from the author, except as required by the licenses of third-party components.
+
+Third-party notices
+-------------------
+- Cracker's Wither Storm Mod and CrackersLib are the property of their
+  respective authors (nonamecrackers2). This addon is an unofficial addon
+  for Cracker's Wither Storm Mod and includes modified Wither Storm entity
+  textures from CWSM, used with permission from nonamecrackers2. The CWSM
+  and CrackersLib jars are not redistributed in this repository.
+- Minecraft is a trademark of Mojang Studios / Microsoft. Minecraft Forge
+  is developed by Forge Development LLC and contributors.
+- The Forge MDK build script boilerplate is used under the GNU Lesser
+  General Public License v2.1 (https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html).
+- Any other third-party components remain under their own licenses.

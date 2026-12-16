@@ -1,0 +1,27 @@
+{
+  "parent": "witherite:ingot",
+  "display": {
+    "icon": { "item": "witherite:command_witherite_sword" },
+    "title": { "translate": "advancements.witherite.command_tool.title" },
+    "description": { "translate": "advancements.witherite.command_tool.description" },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_command_tool": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": [
+            "witherite:command_witherite_sword",
+            "witherite:command_witherite_pickaxe",
+            "witherite:command_witherite_axe",
+            "witherite:command_witherite_shovel",
+            "witherite:command_witherite_hoe"
+          ] }
+        ]
+      }
+    }
+  }
+}

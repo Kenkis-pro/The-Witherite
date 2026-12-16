@@ -1,0 +1,17 @@
+{
+  "display": {
+    "icon": { "item": "witherite:witherite" },
+    "title": { "translate": "advancements.witherite.root.title" },
+    "description": { "translate": "advancements.witherite.root.description" },
+    "background": "minecraft:textures/block/blackstone.png",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_witherite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": [ "witherite:witherite" ] } ] }
+    }
+  }
+}

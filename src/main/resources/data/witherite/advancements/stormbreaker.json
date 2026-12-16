@@ -1,0 +1,17 @@
+{
+  "parent": "witherite:ingot",
+  "display": {
+    "icon": { "item": "witherite:stormbreaker" },
+    "title": { "translate": "advancements.witherite.stormbreaker.title" },
+    "description": { "translate": "advancements.witherite.stormbreaker.description" },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_stormbreaker": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": [ "witherite:stormbreaker" ] } ] }
+    }
+  }
+}

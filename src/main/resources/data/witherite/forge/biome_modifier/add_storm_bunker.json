@@ -1,0 +1,8 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "witherite:storm_bunker"
+  ],
+  "step": "surface_structures"
+}

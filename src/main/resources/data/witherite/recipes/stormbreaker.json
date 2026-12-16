@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WIW",
+    "ISI",
+    "WIW"
+  ],
+  "key": {
+    "W": {
+      "item": "witherite:witherite"
+    },
+    "I": {
+      "item": "witherite:witherite_ingot"
+    },
+    "S": {
+      "item": "minecraft:nether_star"
+    }
+  },
+  "result": {
+    "item": "witherite:stormbreaker"
+  }
+}

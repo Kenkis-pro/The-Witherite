@@ -1,0 +1,11 @@
+{
+  "type": "witherite:witherite",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:nether",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "witherite:witherite_wastes"
+    }
+  }
+}

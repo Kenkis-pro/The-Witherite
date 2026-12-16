@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "witherite:witherite_block"
+    }
+  ],
+  "result": {
+    "item": "witherite:witherite",
+    "count": 9
+  }
+}

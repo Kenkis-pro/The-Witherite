@@ -1,0 +1,17 @@
+{
+  "parent": "witherite:stormbreaker",
+  "display": {
+    "icon": { "item": "witherite:reverse_command_block" },
+    "title": { "translate": "advancements.witherite.reverse_block.title" },
+    "description": { "translate": "advancements.witherite.reverse_block.description" },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_reverse": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": [ "witherite:reverse_command_block" ] } ] }
+    }
+  }
+}
