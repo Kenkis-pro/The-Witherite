@@ -1,5 +1,6 @@
 package com.thewitherite.event;
 
+import com.thewitherite.item.SoulItem;
 import com.thewitherite.network.ModNetwork;
 import com.thewitherite.storm.EnhancedStorms;
 import net.minecraft.core.particles.ParticleTypes;
@@ -9,6 +10,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public final class StormEvents {
@@ -25,6 +27,11 @@ public final class StormEvents {
     @SubscribeEvent
     public void onLivingDeath(LivingDeathEvent event) {
         EnhancedStorms.onLivingDeath(event);
+    }
+
+    @SubscribeEvent
+    public void onItemPickup(EntityItemPickupEvent event) {
+        SoulItem.onPickup(event);
     }
 
     @SubscribeEvent
@@ -46,6 +53,9 @@ public final class StormEvents {
         }
 
         EnhancedStorms.serverTick(serverLevel);
+        if (serverLevel.getGameTime() % 2L == 0L) {
+            SoulItem.tickDroppedSouls(serverLevel);
+        }
         HardMode.tick(serverLevel);
 
         if (serverLevel.getGameTime() % 10L == 0L) {

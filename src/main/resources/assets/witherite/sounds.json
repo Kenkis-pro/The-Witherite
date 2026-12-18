@@ -1,0 +1,32 @@
+{
+  "music.witherite_dimension": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "witherite:music/witherite_dimension",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.witherite.music.dimension"
+  },
+  "music.witherite_storm": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "witherite:music/witherite_storm",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.witherite.music.storm"
+  },
+  "music.witherite_storm_star": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "witherite:music/witherite_storm_star",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.witherite.music.storm_star"
+  }
+}

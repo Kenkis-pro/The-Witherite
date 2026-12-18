@@ -1,6 +1,7 @@
 package com.thewitherite.storm;
 
 import com.thewitherite.registry.ModBlocks;
+import com.thewitherite.registry.ModEntities;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -70,7 +71,7 @@ public final class StormSummoning {
 
         consumePattern(level, match);
 
-        WitherStormEntity storm = WitherStormModEntityTypes.WITHER_STORM.get().create(level);
+        WitherStormEntity storm = ModEntities.WITHERITE_WITHER_STORM.get().create(level);
         if (storm == null) {
             return;
         }

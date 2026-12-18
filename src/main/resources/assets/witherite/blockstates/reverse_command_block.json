@@ -1,6 +1,9 @@
 {
   "variants": {
-    "": {
+    "powered=false": {
+      "model": "witherite:block/reverse_command_block"
+    },
+    "powered=true": {
       "model": "witherite:block/reverse_command_block"
     }
   }

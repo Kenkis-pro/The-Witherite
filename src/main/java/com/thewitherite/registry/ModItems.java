@@ -2,6 +2,8 @@ package com.thewitherite.registry;
 
 import com.thewitherite.WitheriteMod;
 import com.thewitherite.item.DebrisKeyItem;
+import com.thewitherite.item.ReverseCommandBlockItem;
+import com.thewitherite.item.SoulItem;
 import com.thewitherite.item.StarOfWitheriteItem;
 import com.thewitherite.item.StormbreakerItem;
 import com.thewitherite.item.StormiteItem;
@@ -20,7 +22,6 @@ import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -54,7 +55,29 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.STORM_FORGE.get(), new Item.Properties().rarity(Rarity.EPIC)));
 
     public static final RegistryObject<BlockItem> REVERSE_COMMAND_BLOCK_ITEM = ITEMS.register("reverse_command_block",
-            () -> new BlockItem(ModBlocks.REVERSE_COMMAND_BLOCK.get(), new Item.Properties().rarity(Rarity.EPIC)));
+            () -> new ReverseCommandBlockItem(ModBlocks.REVERSE_COMMAND_BLOCK.get(),
+                    new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+
+    // ------------------------------------------------------------------
+    // Souls of the Reverse Wither Storm: four evolving phases
+    // ------------------------------------------------------------------
+    public static final RegistryObject<Item> REVERSE_SOUL_1 = ITEMS.register("reverse_soul_1",
+            () -> new SoulItem(1, new Item.Properties().rarity(Rarity.EPIC).fireResistant().stacksTo(1)));
+    public static final RegistryObject<Item> REVERSE_SOUL_2 = ITEMS.register("reverse_soul_2",
+            () -> new SoulItem(2, new Item.Properties().rarity(Rarity.EPIC).fireResistant().stacksTo(1)));
+    public static final RegistryObject<Item> REVERSE_SOUL_3 = ITEMS.register("reverse_soul_3",
+            () -> new SoulItem(3, new Item.Properties().rarity(Rarity.EPIC).fireResistant().stacksTo(1)));
+    public static final RegistryObject<Item> REVERSE_SOUL_4 = ITEMS.register("reverse_soul_4",
+            () -> new SoulItem(4, new Item.Properties().rarity(Rarity.EPIC).fireResistant().stacksTo(1)));
+
+    public static RegistryObject<Item> soulForPhase(int phase) {
+        return switch (Math.max(1, Math.min(SoulItem.MAX_PHASE, phase))) {
+            case 2 -> REVERSE_SOUL_2;
+            case 3 -> REVERSE_SOUL_3;
+            case 4 -> REVERSE_SOUL_4;
+            default -> REVERSE_SOUL_1;
+        };
+    }
 
     public static final RegistryObject<Item> STAR_OF_WITHERITE = ITEMS.register("star_of_witherite",
             () -> new StarOfWitheriteItem(new Item.Properties().rarity(Rarity.EPIC).fireResistant().stacksTo(16)));

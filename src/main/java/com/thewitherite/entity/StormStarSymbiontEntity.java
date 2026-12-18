@@ -1,12 +1,12 @@
 package com.thewitherite.entity;
 
 import com.thewitherite.registry.ModItems;
-import com.thewitherite.storm.EnhancedStorms;
 import com.thewitherite.world.WitheriteDifficulty;
 import com.thewitherite.world.WitheriteWorldData;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -16,6 +16,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -30,55 +32,65 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import nonamecrackers2.witherstormmod.common.entity.WitherStormEntity;
+import nonamecrackers2.witherstormmod.common.entity.WitheredSymbiontEntity;
 import nonamecrackers2.witherstormmod.common.init.WitherStormModEntityTypes;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 /**
  * The Storm Star Symbiont - the hidden super-boss of the Witherite Dimension.
  *
- * <p><b>Stage 1 - disguise.</b> It spawns as a piece of Wither Storm debris
- * (CWSM's own segment body) and does nothing until it is hit or a player
- * lingers nearby.</p>
+ * <p><b>Disguise.</b> It spawns as a piece of Wither Storm debris (CWSM's own
+ * segment body) and does nothing until it is hit or a player lingers nearby.</p>
  *
- * <p><b>Stage 2 - the symbiont.</b> A loud creation sequence plays and the
- * debris bursts open. The boss itself is now the Withered Symbiont: CWSM's own
- * model, scaled up. It fights normally and can be damaged until it reaches
- * half health.</p>
+ * <p><b>Phase 2 - the symbiont shell.</b> The debris bursts open and the boss
+ * awakens as CWSM's Withered Symbiont, scaled up. In this phase it is
+ * invulnerable: damage does not lower its health, but every hit is tallied
+ * against a 100-heart shield (200 damage). The boss bar shows how much of the
+ * shell is left.</p>
  *
- * <p><b>Stage 3 - the storm.</b> At half health the symbiont tears open and a
- * real, enhanced CWSM Wither Storm erupts from it. The symbiont shell stays
- * behind, invisible and invulnerable, and dies when its storm dies. On
- * Impossible (and if the storm cannot be created) there is no storm to carry
- * the fight, so the symbiont simply finishes there.</p>
+ * <p><b>Retreat and minions.</b> Once the 200 damage threshold is reached the
+ * shell cracks. The boss retreats, turns invisible and invulnerable, and
+ * summons several regular Withered Symbionts. The boss cannot be hurt while any
+ * of them are alive.</p>
  *
- * <p>Damage is only meaningful in the early parts of the fight: the symbiont
- * can be hurt during its awakening and until it transforms, and the storm is
- * directly damageable only in its first phases. After that the witherite
- * shield takes over - unless a Reverse Wither Storm burns it down.</p>
+ * <p><b>Reward.</b> When the last minion falls the boss reappears, dies, and
+ * drops 9-23 Witherite Ingots, 2 Witherite Apples and the Star of Witherite.</p>
  */
 public class StormStarSymbiontEntity extends Monster {
     public static final String NBT_PHASE = "WitheritePhase";
     public static final String NBT_DISGUISED = "WitheriteDisguised";
-    public static final String NBT_STORM = "WitheriteStorm";
-    public static final String NBT_STORM_POS = "WitheriteStormPos";
     public static final String NBT_FINISHED = "WitheriteFinished";
+    public static final String NBT_SHELL_DAMAGE = "WitheriteShellDamage";
+    public static final String NBT_MINIONS = "WitheriteMinions";
+    /** Persistent-data/tag marker used by {@code WitheredSymbiontEntityMixin}. */
+    public static final String MINION_TAG = "WitheriteMinion";
     public static final Component NAME = Component.translatable("entity.witherite.storm_star");
 
-    /** 0 = disguised/awakening, 1 = symbiont, 2 = storm shell, 3 = finished. */
+    public static final int PHASE_DISGUISED = 0;
+    /** The symbiont shell: invulnerable, accumulates {@link #SHELL_DAMAGE} damage. */
+    public static final int PHASE_SYMBIONT = 2;
+    /** The boss has retreated and is untouchable until its minions die. */
+    public static final int PHASE_MINIONS = 3;
+    public static final int PHASE_FINISHED = 4;
+
+    /** 100 hearts of damage breaks the shell. */
+    public static final float SHELL_DAMAGE = 200.0F;
+
     private int phase;
     private boolean disguised = true;
     private boolean finished;
     private int revealTimer;
     /** Ticks spent in the creation sequence before the shell bursts. */
     private int awakenTicks;
+    /** Accumulated damage against the phase 2 shell. */
+    private float shellDamage;
+    private final List<UUID> minionIds = new ArrayList<>();
+
     private static final int AWAKEN_DURATION = 100;
     private static final int REVEAL_DELAY = 200;
-    /** Fraction of max health at which the symbiont becomes the storm. */
-    private static final float TRANSFORM_HEALTH = 0.5F;
-
-    /** UUID and last known position of the spawned Wither Storm carrying this boss's soul. */
-    private java.util.UUID stormId;
-    private BlockPos stormPos;
 
     private static final EntityDimensions DISGUISED_SIZE = EntityDimensions.scalable(1.8F, 1.6F);
     private static final EntityDimensions SYMBIONT_SIZE = EntityDimensions.scalable(3.0F, 5.0F);
@@ -94,7 +106,7 @@ public class StormStarSymbiontEntity extends Monster {
         this.refreshDimensions();
     }
 
-    /** Synced stage for the client renderer: 0 = disguise, 1 = symbiont, 3 = storm. */
+    /** Synced stage for the client renderer: 0 = disguise, 2 = symbiont, 3 = hidden. */
     private static final EntityDataAccessor<Integer> DATA_RENDER_PHASE =
             SynchedEntityData.defineId(StormStarSymbiontEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_DISGUISED =
@@ -195,20 +207,27 @@ public class StormStarSymbiontEntity extends Monster {
             if (this.getTarget() != null || this.revealTimer > REVEAL_DELAY) {
                 this.beginAwakening();
             }
-        } else if (this.phase == 1) {
-            if (this.getHealth() <= this.getMaxHealth() * TRANSFORM_HEALTH) {
-                this.transformToStormForm();
+        } else if (this.phase == PHASE_SYMBIONT) {
+            // The shell is invulnerable: keep the real health full and show the
+            // remaining shell strength on the boss bar instead.
+            if (this.getHealth() != this.getMaxHealth()) {
+                this.setHealth(this.getMaxHealth());
             }
-        } else if (this.phase == 2 && !this.stormAlive()) {
-            this.finishBoss();
+            this.bossEvent.setProgress(Mth.clamp(1.0F - this.shellDamage / SHELL_DAMAGE, 0.0F, 1.0F));
+        } else if (this.phase == PHASE_MINIONS) {
+            if (this.minionsDefeated()) {
+                this.finishBoss();
+            }
         }
         this.syncStage();
-        this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
+        if (this.phase != PHASE_SYMBIONT && this.phase != PHASE_MINIONS) {
+            this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
+        }
     }
 
-    /** Pushes the render stage to the client: 0 = disguise, 1 = symbiont, 3 = storm. */
+    /** Pushes the render stage to the client: 0 = disguise, 2 = symbiont, 3 = hidden. */
     private void syncStage() {
-        int render = this.disguised ? 0 : (this.phase >= 2 ? 3 : 1);
+        int render = this.disguised ? 0 : (this.phase >= PHASE_MINIONS ? 3 : 2);
         if (this.entityData.get(DATA_RENDER_PHASE) != render) {
             this.entityData.set(DATA_RENDER_PHASE, render);
         }
@@ -217,51 +236,35 @@ public class StormStarSymbiontEntity extends Monster {
         }
     }
 
-    /**
-     * True while the bound storm can still carry the fight. A storm in an
-     * unloaded chunk is treated as alive; a storm whose chunk is loaded but
-     * whose entity is gone has died (or was removed) and the shell should end.
-     */
-    private boolean stormAlive() {
-        if (this.stormId == null) {
-            return false;
-        }
+    /** True while at least one summoned minion is still alive (or loaded). */
+    private boolean minionsDefeated() {
         if (!(this.level() instanceof ServerLevel server)) {
-            return false;
+            return true;
         }
-        Entity storm = server.getEntity(this.stormId);
-        if (storm != null) {
-            if (storm.isAlive()) {
-                this.stormPos = storm.blockPosition();
-                return true;
-            }
-            return false;
+        if (this.minionIds.isEmpty()) {
+            return true;
         }
-        if (this.stormPos == null) {
-            return false;
-        }
-        return !server.hasChunkAt(this.stormPos);
+        this.minionIds.removeIf(id -> {
+            Entity minion = server.getEntity(id);
+            return minion == null || !minion.isAlive() || minion.isRemoved();
+        });
+        return this.minionIds.isEmpty();
     }
 
-    /** All phases are over: the shell dies and drops the Star of Witherite. */
+    /** All phases are over: the boss reappears and dies, dropping the reworked loot. */
     private void finishBoss() {
         if (this.finished) {
             return;
         }
         this.finished = true;
-        this.phase = 3;
-        // The storm died somewhere else; put the shell there so the loot and
-        // the death animation appear where the fight actually ended.
-        if (this.stormPos != null) {
-            this.moveTo(this.stormPos.getX() + 0.5D, this.stormPos.getY(),
-                    this.stormPos.getZ() + 0.5D, this.getYRot(), this.getXRot());
-        }
+        this.phase = PHASE_FINISHED;
         this.setInvulnerable(false);
         this.setInvisible(false);
         this.noPhysics = false;
         this.setNoGravity(false);
         this.setNoAi(false);
         this.bossEvent.setVisible(false);
+        this.syncStage();
         // Call super directly so our own "finished" guard cannot swallow the kill.
         super.hurt(this.damageSources().genericKill(), Float.MAX_VALUE);
     }
@@ -272,8 +275,8 @@ public class StormStarSymbiontEntity extends Monster {
                     this.getY() + 0.5D, this.getZ(), 0.0D, 0.02D, 0.0D);
             return;
         }
-        if (this.getRenderPhase() >= 3) {
-            // The real storm has its own effects; the shell itself is invisible.
+        if (this.getRenderPhase() >= PHASE_MINIONS) {
+            // Hidden while the minions are alive; the minions have their own effects.
             return;
         }
         for (int i = 0; i < 4; i++) {
@@ -330,10 +333,13 @@ public class StormStarSymbiontEntity extends Monster {
             return;
         }
         this.disguised = false;
-        this.phase = Math.max(1, this.phase);
+        this.phase = PHASE_SYMBIONT;
+        this.shellDamage = 0.0F;
         this.setPersistenceRequired();
         this.addGoals();
         this.refreshDimensions();
+        this.setInvulnerable(true);
+        this.setHealth(this.getMaxHealth());
         this.syncStage();
         this.bossEvent.setVisible(true);
         if (this.level() instanceof ServerLevel server) {
@@ -346,60 +352,91 @@ public class StormStarSymbiontEntity extends Monster {
             for (ServerPlayer player : server.getPlayers(p -> p.distanceToSqr(this) < 64.0D * 64.0D)) {
                 player.displayClientMessage(Component.translatable("message.witherite.storm_star.awaken"),
                         true);
+                player.displayClientMessage(Component.translatable("message.witherite.storm_star.shell"),
+                        true);
             }
         }
     }
 
     /**
-     * Phase 3: the symbiont tears open and a real enhanced Wither Storm takes
-     * over the fight. The shell becomes an invisible, invulnerable controller;
-     * when the storm dies the shell finishes and drops the Star of Witherite.
+     * The shell has absorbed 100 hearts of damage. The boss retreats, hides and
+     * summons regular Withered Symbionts; it stays invulnerable until all of them
+     * are killed.
      */
-    private void transformToStormForm() {
-        if (this.phase != 1 || !(this.level() instanceof ServerLevel server)) {
+    private void retreatAndSummonMinions() {
+        if (this.phase != PHASE_SYMBIONT) {
             return;
         }
-        this.phase = 2;
-        this.setHealth(this.getMaxHealth() * TRANSFORM_HEALTH);
-        this.bossEvent.setColor(BossEvent.BossBarColor.RED);
-        this.syncStage();
-
-        WitheriteDifficulty difficulty = WitheriteWorldData.difficulty(server);
-        WitherStormEntity storm = null;
-        if (difficulty == WitheriteDifficulty.NORMAL || difficulty == WitheriteDifficulty.HARD) {
-            storm = WitherStormModEntityTypes.WITHER_STORM.get().create(server);
-        }
-        if (storm == null) {
-            // Impossible, or the storm could not be created: there is nothing
-            // left to carry the fight, so the symbiont ends here.
-            this.finishBoss();
-            return;
-        }
-
-        BlockPos spawn = this.blockPosition().above(6);
-        storm.moveTo(spawn.getX() + 0.5D, spawn.getY(), spawn.getZ() + 0.5D,
-                server.random.nextFloat() * 360.0F, 0.0F);
-        storm.setPersistenceRequired();
-        server.addFreshEntity(storm);
-        EnhancedStorms.enhanceExisting(server, storm, false);
-        storm.getPersistentData().putBoolean("WitheriteStarStorm", true);
-        this.stormId = storm.getUUID();
-        this.stormPos = storm.blockPosition();
-
+        this.phase = PHASE_MINIONS;
+        this.shellDamage = SHELL_DAMAGE;
         this.setInvisible(true);
         this.noPhysics = true;
         this.setNoGravity(true);
         this.setNoAi(true);
-        this.setTarget(null);
         this.setInvulnerable(true);
+        this.setTarget(null);
         this.bossEvent.setVisible(false);
         this.syncStage();
-        server.playSound(null, this.blockPosition(), SoundEvents.WITHER_SPAWN,
-                SoundSource.HOSTILE, 6.0F, 0.7F);
+        if (!(this.level() instanceof ServerLevel server)) {
+            this.finishBoss();
+            return;
+        }
+        server.playSound(null, this.blockPosition(), SoundEvents.WITHER_DEATH,
+                SoundSource.HOSTILE, 5.0F, 0.7F);
+        server.sendParticles(ParticleTypes.EXPLOSION_EMITTER, this.getX(), this.getY() + 2.0D,
+                this.getZ(), 4, 2.0D, 2.0D, 2.0D, 0.0D);
         for (ServerPlayer player : server.getPlayers(p -> p.distanceToSqr(this) < 96.0D * 96.0D)) {
-            player.displayClientMessage(Component.translatable("message.witherite.storm_star.storm"),
+            player.displayClientMessage(Component.translatable("message.witherite.storm_star.retreat"),
                     true);
         }
+
+        int count = minionCount(server);
+        for (int i = 0; i < count; i++) {
+            this.spawnMinion(server, i, count);
+        }
+        if (this.minionIds.isEmpty()) {
+            // If CWSM's symbiont entity is somehow unavailable, do not soft-lock
+            // the fight: finish immediately.
+            this.finishBoss();
+        }
+    }
+
+    private static int minionCount(ServerLevel server) {
+        WitheriteDifficulty difficulty = WitheriteWorldData.difficulty(server);
+        if (difficulty == WitheriteDifficulty.IMPOSSIBLE) {
+            return 5;
+        }
+        if (difficulty == WitheriteDifficulty.HARD) {
+            return 4;
+        }
+        return 3;
+    }
+
+    private void spawnMinion(ServerLevel server, int index, int count) {
+        WitheredSymbiontEntity minion = WitherStormModEntityTypes.WITHERED_SYMBIONT.get().create(server);
+        if (minion == null) {
+            return;
+        }
+        double angle = Math.PI * 2.0D * index / Math.max(1, count);
+        double x = this.getX() + Math.cos(angle) * 7.0D;
+        double z = this.getZ() + Math.sin(angle) * 7.0D;
+        double y = this.getY() + 1.0D;
+        minion.moveTo(x, y, z, this.random.nextFloat() * 360.0F, 0.0F);
+        minion.setNonBossMode(true);
+        minion.setHalfHealthLimit(false);
+        minion.setStageTicks(0);
+        minion.setPersistenceRequired();
+        minion.getPersistentData().putBoolean(MINION_TAG, true);
+        minion.addTag(MINION_TAG);
+
+        Player nearest = server.getNearestPlayer(minion, 64.0D);
+        if (nearest != null && !nearest.isSpectator() && !nearest.isCreative()) {
+            minion.setTarget(nearest);
+        }
+        server.addFreshEntity(minion);
+        this.minionIds.add(minion.getUUID());
+        server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x, y + 1.0D, z,
+                40, 1.2D, 1.8D, 1.2D, 0.03D);
     }
 
     @Override
@@ -407,29 +444,47 @@ public class StormStarSymbiontEntity extends Monster {
         if (this.finished || this.isRemoved()) {
             return false;
         }
-        boolean bypasses = source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
+        boolean bypasses = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
         if (this.disguised && this.awakenTicks == 0 && !bypasses) {
             // A hit starts the creation sequence rather than dealing normal damage.
             this.beginAwakening();
             this.setTarget(source.getEntity() instanceof LivingEntity living ? living : null);
             return true;
         }
-        if (this.disguised && this.awakenTicks > 0) {
-            // During the transformation the shell is still vulnerable.
-            return super.hurt(source, amount);
+        if (this.disguised) {
+            // During the creation sequence the debris shell cannot be damaged, so
+            // the boss always reaches its invulnerable phase 2 at full health.
+            return bypasses && super.hurt(source, amount);
         }
-        if (this.phase == 1) {
-            // Never let a single big hit skip the storm phase entirely: the
-            // symbiont always stops at half health and transforms.
-            float floor = this.getMaxHealth() * TRANSFORM_HEALTH;
-            if (this.getHealth() - amount <= floor) {
-                float allowed = Math.max(0.0F, this.getHealth() - floor);
-                boolean hurt = allowed > 0.0F && super.hurt(source, allowed);
-                if (this.getHealth() <= floor) {
-                    this.transformToStormForm();
-                }
-                return hurt || this.phase >= 2;
+        if (this.phase == PHASE_SYMBIONT) {
+            if (bypasses) {
+                // /kill and other invulnerability-bypassing sources still work.
+                return super.hurt(source, amount);
             }
+            if (amount <= 0.0F) {
+                return false;
+            }
+            // Invulnerable phase: health never drops, but the damage is counted
+            // against the 100-heart shell.
+            this.shellDamage = Math.min(SHELL_DAMAGE, this.shellDamage + amount);
+            this.hurtTime = 10;
+            if (this.level() instanceof ServerLevel server) {
+                server.broadcastEntityEvent(this, (byte) 2);
+                server.playSound(null, this.blockPosition(), SoundEvents.WITHER_HURT,
+                        SoundSource.HOSTILE, 2.0F, 0.75F);
+                server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                        this.getX(), this.getY() + 2.5D, this.getZ(),
+                        12, 1.6D, 2.0D, 1.6D, 0.05D);
+            }
+            if (this.shellDamage >= SHELL_DAMAGE) {
+                this.retreatAndSummonMinions();
+            }
+            return false;
+        }
+        if (this.phase == PHASE_MINIONS) {
+            // Untouchable while any minion is alive; only /kill-style damage can
+            // end it early.
+            return bypasses && super.hurt(source, amount);
         }
         return super.hurt(source, amount);
     }
@@ -439,25 +494,30 @@ public class StormStarSymbiontEntity extends Monster {
         this.finished = true;
         this.bossEvent.setVisible(false);
         super.die(source);
-        this.discardBoundStorm();
+        this.discardMinions();
     }
 
-    /** Removes the bound storm (and therefore its extras) if the shell is killed. */
-    private void discardBoundStorm() {
-        if (this.stormId != null && this.level() instanceof ServerLevel server) {
-            Entity storm = server.getEntity(this.stormId);
-            if (storm != null && storm.isAlive()) {
-                storm.discard();
+    private void discardMinions() {
+        if (this.level() instanceof ServerLevel server) {
+            for (UUID id : this.minionIds) {
+                Entity minion = server.getEntity(id);
+                if (minion != null) {
+                    minion.discard();
+                }
             }
         }
-        this.stormId = null;
+        this.minionIds.clear();
     }
 
     @Override
     protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
         super.dropCustomDeathLoot(source, looting, recentlyHit);
-        this.spawnAtLocation(new ItemStack(ModItems.STAR_OF_WITHERITE.get(),
-                1 + this.random.nextInt(2) + (looting > 0 ? 1 : 0)));
+        // 9-23 Witherite Ingots, 2 Witherite Apples and the Star of Witherite.
+        int ingots = 9 + this.random.nextInt(15);
+        this.spawnAtLocation(new ItemStack(ModItems.WITHERITE_INGOT.get(), ingots));
+        this.spawnAtLocation(new ItemStack(ModItems.WITHERITE_APPLE.get()));
+        this.spawnAtLocation(new ItemStack(ModItems.WITHERITE_APPLE.get()));
+        this.spawnAtLocation(new ItemStack(ModItems.STAR_OF_WITHERITE.get()));
         if (this.level() instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, this.getX(), this.getY() + 1.0D,
                     this.getZ(), 120, 1.5D, 1.5D, 1.5D, 0.2D);
@@ -503,44 +563,58 @@ public class StormStarSymbiontEntity extends Monster {
         tag.putInt(NBT_PHASE, this.phase);
         tag.putBoolean(NBT_DISGUISED, this.disguised);
         tag.putBoolean(NBT_FINISHED, this.finished);
-        if (this.stormId != null) {
-            tag.putUUID(NBT_STORM, this.stormId);
+        tag.putFloat(NBT_SHELL_DAMAGE, this.shellDamage);
+        ListTag minions = new ListTag();
+        for (UUID id : this.minionIds) {
+            minions.add(NbtUtils.createUUID(id));
         }
-        if (this.stormPos != null) {
-            tag.putLong(NBT_STORM_POS, this.stormPos.asLong());
-        }
+        tag.put(NBT_MINIONS, minions);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.phase = tag.getInt(NBT_PHASE);
-        this.disguised = tag.getBoolean(NBT_DISGUISED);
-        this.finished = tag.getBoolean(NBT_FINISHED);
-        if (tag.hasUUID(NBT_STORM)) {
-            this.stormId = tag.getUUID(NBT_STORM);
+        if (tag.contains(NBT_DISGUISED)) {
+            this.disguised = tag.getBoolean(NBT_DISGUISED);
+        } else {
+            // Freshly summoned entities (/summon, spawn eggs) have no tag yet:
+            // they must start disguised instead of skipping straight to phase 2.
+            this.disguised = !tag.contains(NBT_PHASE) || tag.getInt(NBT_PHASE) == PHASE_DISGUISED;
         }
-        if (tag.contains(NBT_STORM_POS)) {
-            this.stormPos = BlockPos.of(tag.getLong(NBT_STORM_POS));
+        this.finished = tag.getBoolean(NBT_FINISHED);
+        this.shellDamage = tag.getFloat(NBT_SHELL_DAMAGE);
+        this.minionIds.clear();
+        ListTag minions = tag.getList(NBT_MINIONS, 11);
+        for (int i = 0; i < minions.size(); i++) {
+            this.minionIds.add(NbtUtils.loadUUID(minions.get(i)));
         }
         if (this.disguised) {
-            this.phase = 0;
-        } else if (this.phase < 1) {
-            this.phase = 1;
+            this.phase = PHASE_DISGUISED;
+        } else if (this.phase < PHASE_SYMBIONT) {
+            // Old 1.2.1 saves used phase 1 for the symbiont.
+            this.phase = PHASE_SYMBIONT;
+        }
+        if (this.finished) {
+            this.discard();
+            return;
         }
         if (!this.disguised) {
             this.addGoals();
         }
-        if (this.phase == 2 && !this.finished) {
-            // Restore the invisible shell that owns a living storm.
+        if (this.phase == PHASE_SYMBIONT) {
+            this.setInvulnerable(true);
+            this.setHealth(this.getMaxHealth());
+            this.bossEvent.setVisible(true);
+        } else if (this.phase >= PHASE_MINIONS) {
             this.setInvisible(true);
             this.noPhysics = true;
             this.setNoGravity(true);
             this.setNoAi(true);
             this.setInvulnerable(true);
+            this.bossEvent.setVisible(false);
         }
         this.refreshDimensions();
-        this.bossEvent.setVisible(!this.disguised && this.phase < 2 && !this.finished);
         this.syncStage();
     }
 }

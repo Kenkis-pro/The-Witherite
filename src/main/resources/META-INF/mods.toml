@@ -8,7 +8,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="${mod_authors}"
-credits="Addon for Cracker's Wither Storm Mod by nonamecrackers2. Published with permission from nonamecrackers2. Wither Storm and CrackersLib are the property of their respective authors."
+credits="Created by MrKenkis. Co-developed with Kenkis AI. Addon for Cracker's Wither Storm Mod by nonamecrackers2, published with permission from nonamecrackers2. Wither Storm and CrackersLib are the property of their respective authors. Original music by MrKenkis and Kenkis AI."
 logoFile="logo.png"
 description='''${mod_description}'''
 

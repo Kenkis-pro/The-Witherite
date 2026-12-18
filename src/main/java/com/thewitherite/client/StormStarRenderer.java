@@ -22,9 +22,9 @@ import nonamecrackers2.witherstormmod.client.init.WitherStormModRenderers;
  *         size.</li>
  * </ol>
  *
- * <p>Once the boss becomes the storm it turns invisible and the real
- * {@code witherstormmod:wither_storm} entity takes over, so this renderer has
- * nothing left to draw in that stage.</p>
+ * <p>After the symbiont shell is broken the boss retreats, turns invisible and
+ * summons its Withered Symbiont minions, so this renderer has nothing left to
+ * draw in that stage (and the death stage that follows).</p>
  *
  * <p>CWSM's renderers cannot be reused directly because they cast to
  * {@code WitherStormEntity}; this renderer bakes the same registered model

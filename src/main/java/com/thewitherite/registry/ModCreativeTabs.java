@@ -47,6 +47,18 @@ public final class ModCreativeTabs {
                     })
                     .build());
 
+    public static final RegistryObject<CreativeModeTab> SOULS = TABS.register("souls",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.witherite.souls"))
+                    .icon(() -> new ItemStack(ModItems.REVERSE_SOUL_1.get()))
+                    .displayItems((params, output) -> {
+                        output.accept(ModItems.REVERSE_SOUL_1.get());
+                        output.accept(ModItems.REVERSE_SOUL_2.get());
+                        output.accept(ModItems.REVERSE_SOUL_3.get());
+                        output.accept(ModItems.REVERSE_SOUL_4.get());
+                    })
+                    .build());
+
     private ModCreativeTabs() {
     }
 }

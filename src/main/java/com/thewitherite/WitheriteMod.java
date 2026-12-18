@@ -8,6 +8,7 @@ import com.thewitherite.registry.ModCreativeTabs;
 import com.thewitherite.registry.ModEntities;
 import com.thewitherite.registry.ModFeatures;
 import com.thewitherite.registry.ModItems;
+import com.thewitherite.registry.ModSounds;
 import com.thewitherite.storm.StormSummoning;
 import com.thewitherite.storm.WitheriteRitual;
 import net.minecraft.resources.ResourceLocation;
@@ -28,6 +29,7 @@ public class WitheriteMod {
         ModEntities.ENTITIES.register(modBus);
         ModFeatures.FEATURES.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
+        ModSounds.SOUNDS.register(modBus);
         modBus.addListener(ModEntities::onAttributeCreate);
 
         ModNetwork.register();

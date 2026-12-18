@@ -6,6 +6,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import nonamecrackers2.witherstormmod.client.renderer.entity.WitherStormRenderer;
 
 /** Client-only renderer registration. */
 @Mod.EventBusSubscriber(modid = WitheriteMod.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
@@ -16,5 +17,6 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.STORM_STAR.get(), StormStarRenderer::new);
+        event.registerEntityRenderer(ModEntities.WITHERITE_WITHER_STORM.get(), WitherStormRenderer::new);
     }
 }

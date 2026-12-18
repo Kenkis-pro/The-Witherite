@@ -91,7 +91,7 @@ public final class WitheriteCommand {
     private static int reverseStorm(CommandContext<CommandSourceStack> context) {
         ServerLevel level = context.getSource().getLevel();
         Vec3 pos = context.getSource().getPosition();
-        var storm = nonamecrackers2.witherstormmod.common.init.WitherStormModEntityTypes.WITHER_STORM
+        var storm = com.thewitherite.registry.ModEntities.WITHERITE_WITHER_STORM
                 .get().create(level);
         if (storm == null) {
             context.getSource().sendFailure(Component.translatable("message.witherite.players_only"));
