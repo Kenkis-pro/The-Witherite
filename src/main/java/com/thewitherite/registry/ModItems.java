@@ -2,11 +2,13 @@ package com.thewitherite.registry;
 
 import com.thewitherite.WitheriteMod;
 import com.thewitherite.item.DebrisKeyItem;
+import com.thewitherite.item.HolidayGiftItem;
 import com.thewitherite.item.ReverseCommandBlockItem;
 import com.thewitherite.item.SoulItem;
 import com.thewitherite.item.StarOfWitheriteItem;
 import com.thewitherite.item.StormbreakerItem;
 import com.thewitherite.item.StormiteItem;
+import com.thewitherite.item.TooltipBlockItem;
 import com.thewitherite.item.WitheriteAppleItem;
 import com.thewitherite.item.WitheriteArmorItem;
 import com.thewitherite.item.WitheriteArmorMaterial;
@@ -57,6 +59,41 @@ public final class ModItems {
     public static final RegistryObject<BlockItem> REVERSE_COMMAND_BLOCK_ITEM = ITEMS.register("reverse_command_block",
             () -> new ReverseCommandBlockItem(ModBlocks.REVERSE_COMMAND_BLOCK.get(),
                     new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+
+    // ------------------------------------------------------------------
+    // 1.3.1: gels, GLaDOS core and Christmas items
+    // ------------------------------------------------------------------
+    public static final RegistryObject<BlockItem> SPEED_GEL_ITEM = ITEMS.register("speed_gel",
+            () -> new TooltipBlockItem(ModBlocks.SPEED_GEL.get(),
+                    new Item.Properties().rarity(Rarity.UNCOMMON),
+                    "tooltip.witherite.speed_gel", "tooltip.witherite.speed_gel.hint"));
+
+    public static final RegistryObject<BlockItem> REPULSION_GEL_ITEM = ITEMS.register("repulsion_gel",
+            () -> new TooltipBlockItem(ModBlocks.REPULSION_GEL.get(),
+                    new Item.Properties().rarity(Rarity.UNCOMMON),
+                    "tooltip.witherite.repulsion_gel", "tooltip.witherite.repulsion_gel.hint"));
+
+    public static final RegistryObject<BlockItem> WITHERITE_SPEED_GEL_ITEM = ITEMS.register("witherite_speed_gel",
+            () -> new TooltipBlockItem(ModBlocks.WITHERITE_SPEED_GEL.get(),
+                    new Item.Properties().rarity(Rarity.RARE).fireResistant(),
+                    "tooltip.witherite.witherite_speed_gel", "tooltip.witherite.witherite_speed_gel.hint"));
+
+    public static final RegistryObject<BlockItem> WITHERITE_REPULSION_GEL_ITEM = ITEMS.register("witherite_repulsion_gel",
+            () -> new TooltipBlockItem(ModBlocks.WITHERITE_REPULSION_GEL.get(),
+                    new Item.Properties().rarity(Rarity.RARE).fireResistant(),
+                    "tooltip.witherite.witherite_repulsion_gel", "tooltip.witherite.witherite_repulsion_gel.hint"));
+
+    public static final RegistryObject<BlockItem> GLADOS_CORE_ITEM = ITEMS.register("glados_core",
+            () -> new TooltipBlockItem(ModBlocks.GLADOS_CORE.get(),
+                    new Item.Properties().rarity(Rarity.EPIC).fireResistant(),
+                    "tooltip.witherite.glados_core", "tooltip.witherite.glados_core.hint"));
+
+    public static final RegistryObject<Item> HOLIDAY_GIFT = ITEMS.register("holiday_gift",
+            () -> new HolidayGiftItem(new Item.Properties().rarity(Rarity.RARE).stacksTo(16)));
+
+    public static final RegistryObject<Item> CANDY_CANE = ITEMS.register("candy_cane",
+            () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)
+                    .food(new FoodProperties.Builder().nutrition(4).saturationMod(0.6F).fast().alwaysEat().build())));
 
     // ------------------------------------------------------------------
     // Souls of the Reverse Wither Storm: four evolving phases

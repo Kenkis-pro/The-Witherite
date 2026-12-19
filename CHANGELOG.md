@@ -1,5 +1,53 @@
 # Changelog
 
+## 1.3.1 — Story Mode, four gels, Christmas mode and three new original tracks
+
+### Story Mode
+
+- **Playable story campaign** — a new **Story Mode** button on the title screen opens a small hub with *New Story World* (fresh save) and *Load World in Story Mode* (adds the story to an existing save). Backing out returns to the title screen. The story starts when you enter the world.
+- **Opening** — you wake up as **Chell** in a ruined Aperture Science chamber: the serum backstory, the survivors' escape through the emergency Witherite gate, the cascade resonance in the Witherite Dimension and the cracked GLaDOS core are told in a 6-slide intro. The opening is non-interactive and advances on its own (5 seconds per slide, or Space / Enter / →); you only regain control when Chell decides to return. Your inventory is cleared and you wake up with full health and food.
+- **Setpieces** — the mod builds three places around your starting point the first time the story starts: the Aperture chamber at the origin (supply chest with 8 of each gel, crafting table, furnace, journal with four pages, portal in the west wall), a 23-block test corridor lined with gel runs, the ruined Vought laboratory 38 blocks east (broken ceiling and east breach, gel course, GLaDOS core, signs) and the broken wheat field 36 blocks west with a farmhouse, fences and a dirt path leading back to the chamber's west doorway. Wheat grows on irrigated farmland and survives block updates.
+- **Progression** — the server tracks the story in the world save: `CUTSCENE → ARSENAL (save GLaDOS with the four gels + forge the full Witherite arsenal) → ENTER_DIMENSION → DEFEAT_SYMBIONT → CRAFT_REVERSE → SUMMON_REVERSE → ACTIVATE_GLADOS → FAREWELL → COMPLETED`. The HUD shows the current objective in the top-left corner while the story is active.
+- **Cascade resonance** — entering the Witherite Dimension on the `ENTER_DIMENSION` stage plays the 5-slide cascade cutscene. When it finishes, 8–10 withered CWSM mobs, 2 Storm Star debris, 1–2 Withered Symbionts and a vanilla Wither spawn around you in the wastes, followed by the story-tagged **Storm Star Symbiont** 11 blocks ahead.
+- **Endgame** — killing the story Storm Star Symbiont advances to `CRAFT_REVERSE` (the Star is guaranteed to be available); holding the **Reverse Command Block** advances to `SUMMON_REVERSE`; any released **Reverse Wither Storm** advances to `ACTIVATE_GLADOS`. Using the stabilized GLaDOS core in the Vought lab then switches her on, teleports you to the broken wheat field and plays the 6-slide farewell cutscene; finishing it completes the story with happy-villager particles and a bell toll. Afterwards the core answers with GLaDOS's *"You are free."*
+- **Portal in the story chamber** — the Witherite portal built into the chamber's west wall is a one-way emergency gate: entering it from the Overworld lands at `SURFACE_Y + 1` in the Witherite Dimension, and entering any Witherite portal there returns you beside the chamber portal while the story is active (otherwise to the Overworld surface above the same coordinates). Players only (not vehicles or other entities); 100-tick flint-and-steel cooldown.
+- **Story commands** — `/witherite story [status]`, `/witherite story start`, `/witherite story advance`, `/witherite story restart` (`start`, `advance`, `restart` need permission level 2). The story owner is protected: other players cannot advance it or use GLaDOS, and the story owner is frozen and invulnerable to non-creative damage while a cutscene is playing.
+
+### Four gels and the GLaDOS core
+
+- **Speed Gel** (orange) — on the pad you get Speed II and slide along your facing direction (speed cap 0.42), with no stickiness.
+- **Repulsion Gel** (blue) — a springy launch pad: bounces you up (0.62) and outward (0.26 push).
+- **Witherite Speed Gel** — much faster: Speed IV, slide speed cap 0.58, and **adhesion** that keeps you glued to the pad (no launch or knock-up while standing on it).
+- **Witherite Sticky Repulsion Gel** — bounces you harder (0.72 up, 0.36 push), then a tether yanks you back to the pad after a 5-tick flight delay (26-tick lifetime; sneak to let go).
+- All four are thin 3/16-block pads with slime sounds; they light up (light 3 / 9), cushion falls, drop themselves, and are craftable: `4× gel = slime ball + sugar + dye` (orange / light blue), `4× witherite gel = 2× matching gel + witherite + glowstone dust`. They are also in the main creative tab and in the Aperture supply chest.
+- **GLaDOS Core** — new horizontal-facing block (`witherite:glados_core`): obsidian-like hardness 45 / resistance 1200, metal sound, light level 10. Crafted from obsidian, Witherite Ingots, redstone blocks and an Ender Eye (`OWO / RER / OWO`). Right-clicking the core is the story interaction below.
+- **Saving GLaDOS** — right-click the cracked core while holding **all four gels** (Speed, Repulsion, Witherite Speed and Witherite Sticky Repulsion). Survival consumes one of each; creative does not. The core plays `BEACON_POWER_SELECT` with END_ROD and ELECTRIC_SPARK particles and is marked stabilized. Missing any gel shows the "needs gels" message and consumes nothing. Using a stabilized core before the Reverse Wither Storm has been released shows that GLaDOS is still asleep; at `ACTIVATE_GLADOS` it triggers the farewell, and once the story is `COMPLETED` it answers with "GLaDOS is awake. 'You are free.'" Using the core outside Story Mode says it is dormant.
+
+### Christmas mode
+
+- **Modes and command** — `/witherite christmas [on|off|auto|status]` persists per world: `auto` is active from **December 1 to January 6** (real-world date), `on` is always active, `off` is never active. Bare `/witherite christmas` toggles (permission level 2); `on`/`off`/`auto` also need permission 2; `status` is available to everyone.
+- **Festive texture swap** — while active, 3 blocks and their items (**Witherite Block, Stormite Block, Witherite Ore**) and 16 items (**Witherite, Stormite, Witherite Ingot, Debris Key, Witherite Sword, Pickaxe, Axe, Shovel, Hoe, Helmet, Chestplate, Leggings, Boots, Stormbreaker, Witherite Apple, Star of Witherite**) use original Christmas textures. The swap happens live at render time, so changing the mode does not need a re-log; 22 Christmas textures and 25 models in total.
+- **Ambience** — gentle client-side snowfall around the player and occasional distant bell sounds (every 380–800 ticks) while active.
+- **Seasonal drops** — while active, hostile monsters have a 12% chance to drop a **Holiday Gift** and a 28% chance to drop 1–2 **Candy Canes** (1.3.1 adds both items).
+- **Holiday Gift** — foil item with two tooltips; right-click opens it (consumed in survival, kept in creative) with a chest sound, particles and an action-bar message. Loot: candy cane ×1–4 (26%), cookies ×2–6 (20%), sweet berries ×2–5 (14%), pumpkin pie ×1–2 (8%), gold ingot ×1–2 (8%), iron ingot ×1–3 (8%), emerald (5%), diamond (4%), witherite ×1–2 (3%), stormite (2%), name tag (2%).
+
+### Music
+
+- **Three new original tracks, six in total** — all composed for The Witherite and streamed on the MUSIC channel:
+  - **`witherite_story_menu`** (72 s) — the Story Mode hub theme and the cascade cutscene, in the mood of an upbeat "Science is Fun"-style lab jingle;
+  - **`witherite_story`** (84 s) — the active Story Mode theme (opening and chapters);
+  - **`witherite_you_are_free`** (80 s) — the farewell: blends the farewell moods into an original song with **original English lyrics** and synthesized vocals (Windows SAPI, Microsoft Zira voice). It plays during the farewell cutscene, the `FAREWELL` stage and after `COMPLETED`.
+- **Priority** — Story Mode hub (`story_menu`) → active story (cascade = `story_menu`, farewell = `you_are_free`, otherwise `story`) → awakened Storm Star Symbiont → Witherite/Reverse Wither Storm → Witherite Dimension, matching the existing three-action priority. `sounds.json` and subtitles updated for all six tracks.
+- **No copyrighted audio** — no Portal 2 / "Science is Fun" / "Want You Gone" audio is copied, remixed or redistributed, and none of the "Want You Gone" lyrics are reproduced. The new tracks and lyrics are original works in a similar emotional register.
+
+### Fixes and technical
+
+- Story state, the `GladosSaved` flag and Christmas mode are persisted in `WitheriteWorldData` and synced to clients on join, respawn, dimension change and every change.
+- Network protocol adds story state (id 2), Christmas state (id 3) and story actions (id 4).
+- `/witherite christmas` is no longer usable by non-operators to toggle the mode; explicit `status` is public.
+- 269 language keys in both `en_us.json` and `ru_ru.json` (full parity).
+- Verified on a Forge 47.4.28 dedicated server with a temporary test harness: 75/75 story/GLaDOS/portal checks, block/loot/drop/command smoke tests (0 errors) and moving-mob tests for all four gels including the sticky tether delay. Resource, audio and jar checks pass (0 errors, 0 warnings). Client-only visuals are listed in the manual checklist in `TESTING.md`.
+
 ## 1.3.0 — souls, reverse commands and the storm star rework
 
 ### Highlights

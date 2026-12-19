@@ -67,7 +67,120 @@ public final class WitheriteCommand {
                         .requires(source -> source.hasPermission(2))
                         .then(Commands.argument("mob", StringArgumentType.word())
                                 .suggests(WitheriteCommand::suggestMobs)
-                                .executes(WitheriteCommand::summon))));
+                                .executes(WitheriteCommand::summon)))
+                .then(Commands.literal("story")
+                        .executes(WitheriteCommand::storyStatus)
+                        .then(Commands.literal("start")
+                                .requires(source -> source.hasPermission(2))
+                                .executes(WitheriteCommand::storyStart))
+                        .then(Commands.literal("status").executes(WitheriteCommand::storyStatus))
+                        .then(Commands.literal("advance")
+                                .requires(source -> source.hasPermission(2))
+                                .executes(WitheriteCommand::storyAdvance))
+                        .then(Commands.literal("restart")
+                                .requires(source -> source.hasPermission(2))
+                                .executes(WitheriteCommand::storyRestart)))
+                .then(Commands.literal("christmas")
+                        .executes(WitheriteCommand::christmasToggle)
+                        .then(Commands.literal("on")
+                                .requires(source -> source.hasPermission(2))
+                                .executes(context -> setChristmas(context, com.thewitherite.world.ChristmasMode.ON)))
+                        .then(Commands.literal("off")
+                                .requires(source -> source.hasPermission(2))
+                                .executes(context -> setChristmas(context, com.thewitherite.world.ChristmasMode.OFF)))
+                        .then(Commands.literal("auto")
+                                .requires(source -> source.hasPermission(2))
+                                .executes(context -> setChristmas(context, com.thewitherite.world.ChristmasMode.AUTO)))
+                        .then(Commands.literal("status").executes(WitheriteCommand::christmasStatus))));
+    }
+
+    // ------------------------------------------------------------------
+    // Story Mode subcommands
+    // ------------------------------------------------------------------
+
+    private static int storyStart(CommandContext<CommandSourceStack> context) {
+        ServerPlayer player = context.getSource().getPlayer();
+        if (player == null) {
+            context.getSource().sendFailure(Component.translatable("message.witherite.players_only"));
+            return 0;
+        }
+        com.thewitherite.story.StoryManager.handleAction(player, "start", 0);
+        return 1;
+    }
+
+    private static int storyStatus(CommandContext<CommandSourceStack> context) {
+        WitheriteWorldData data = WitheriteWorldData.story(context.getSource().getServer());
+        com.thewitherite.story.StoryStage stage =
+                com.thewitherite.story.StoryStage.byOrdinal(data.getStoryStage());
+        Component stageName = Component.translatable("message.witherite.story.stage." + stage.name().toLowerCase());
+        Component state = Component.translatable(data.isStoryActive()
+                ? "message.witherite.story.status.active" : "message.witherite.story.status.inactive");
+        context.getSource().sendSuccess(() -> Component.translatable("message.witherite.story.status",
+                state, stageName).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+        return 1;
+    }
+
+    private static int storyAdvance(CommandContext<CommandSourceStack> context) {
+        var server = context.getSource().getServer();
+        WitheriteWorldData data = WitheriteWorldData.story(server);
+        if (!data.isStoryActive()) {
+            context.getSource().sendFailure(Component.translatable("message.witherite.story.not_started"));
+            return 0;
+        }
+        com.thewitherite.story.StoryManager.forceAdvance(server, data);
+        context.getSource().sendSuccess(() -> Component.translatable("message.witherite.story.advanced")
+                .withStyle(ChatFormatting.GREEN), true);
+        return 1;
+    }
+
+    private static int storyRestart(CommandContext<CommandSourceStack> context) {
+        com.thewitherite.story.StoryManager.restart(context.getSource().getServer(),
+                WitheriteWorldData.story(context.getSource().getServer()));
+        context.getSource().sendSuccess(() -> Component.translatable("message.witherite.story.restarted")
+                .withStyle(ChatFormatting.YELLOW), true);
+        return 1;
+    }
+
+    // ------------------------------------------------------------------
+    // Christmas mode subcommands
+    // ------------------------------------------------------------------
+
+    private static int christmasToggle(CommandContext<CommandSourceStack> context) {
+        if (!context.getSource().hasPermission(2)) {
+            context.getSource().sendFailure(Component.translatable("commands.help.failed"));
+            return 0;
+        }
+        var server = context.getSource().getServer();
+        boolean activeNow = WitheriteWorldData.christmasMode(server).isActive();
+        return setChristmas(context, activeNow
+                ? com.thewitherite.world.ChristmasMode.OFF
+                : com.thewitherite.world.ChristmasMode.ON);
+    }
+
+    private static int setChristmas(CommandContext<CommandSourceStack> context,
+                                    com.thewitherite.world.ChristmasMode mode) {
+        var server = context.getSource().getServer();
+        WitheriteWorldData.setChristmasMode(server, mode);
+        ModNetwork.broadcastChristmas(server);
+        boolean active = WitheriteWorldData.christmasActive(server);
+        context.getSource().sendSuccess(() -> Component.translatable("message.witherite.christmas.set",
+                Component.translatable("message.witherite.christmas.mode." + mode.id()),
+                active ? Component.translatable("message.witherite.christmas.state.on")
+                        : Component.translatable("message.witherite.christmas.state.off"))
+                .withStyle(active ? ChatFormatting.GREEN : ChatFormatting.GRAY), true);
+        return 1;
+    }
+
+    private static int christmasStatus(CommandContext<CommandSourceStack> context) {
+        var server = context.getSource().getServer();
+        var mode = WitheriteWorldData.christmasMode(server);
+        boolean active = WitheriteWorldData.christmasActive(server);
+        context.getSource().sendSuccess(() -> Component.translatable("message.witherite.christmas.status",
+                Component.translatable("message.witherite.christmas.mode." + mode.id()),
+                active ? Component.translatable("message.witherite.christmas.state.on")
+                        : Component.translatable("message.witherite.christmas.state.off"))
+                .withStyle(active ? ChatFormatting.GREEN : ChatFormatting.GRAY), false);
+        return 1;
     }
 
     /** Removes leftover disguised Storm Star Symbionts (e.g. from old saves). */

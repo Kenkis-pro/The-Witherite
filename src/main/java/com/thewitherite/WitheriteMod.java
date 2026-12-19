@@ -43,6 +43,9 @@ public class WitheriteMod {
         MinecraftForge.EVENT_BUS.register(com.thewitherite.event.HardMode.class);
         MinecraftForge.EVENT_BUS.register(new com.thewitherite.command.WitheriteCommand());
         MinecraftForge.EVENT_BUS.register(new com.thewitherite.event.AppleEffects());
+        MinecraftForge.EVENT_BUS.register(new com.thewitherite.event.GelEvents());
+        MinecraftForge.EVENT_BUS.register(new com.thewitherite.event.ChristmasEvents());
+        MinecraftForge.EVENT_BUS.register(new com.thewitherite.story.StoryManager());
     }
 
     public static ResourceLocation id(String path) {

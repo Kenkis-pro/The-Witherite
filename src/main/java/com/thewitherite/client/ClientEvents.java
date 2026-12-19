@@ -4,6 +4,8 @@ import com.thewitherite.WitheriteMod;
 import com.thewitherite.registry.ModEntities;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import nonamecrackers2.witherstormmod.client.renderer.entity.WitherStormRenderer;
@@ -18,5 +20,10 @@ public final class ClientEvents {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.STORM_STAR.get(), StormStarRenderer::new);
         event.registerEntityRenderer(ModEntities.WITHERITE_WITHER_STORM.get(), WitherStormRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerOverlays(RegisterGuiOverlaysEvent event) {
+        event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "story_objective", StoryHudOverlay::render);
     }
 }

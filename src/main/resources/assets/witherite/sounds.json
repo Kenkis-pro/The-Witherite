@@ -28,5 +28,35 @@
       }
     ],
     "subtitle": "subtitles.witherite.music.storm_star"
+  },
+  "music.witherite_story": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "witherite:music/witherite_story",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.witherite.music.story"
+  },
+  "music.witherite_story_menu": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "witherite:music/witherite_story_menu",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.witherite.music.story_menu"
+  },
+  "music.witherite_you_are_free": {
+    "category": "music",
+    "sounds": [
+      {
+        "name": "witherite:music/witherite_you_are_free",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.witherite.music.you_are_free"
   }
 }

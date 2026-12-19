@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "witherite:block/glados_core_top",
+    "bottom": "witherite:block/glados_core_top",
+    "front": "witherite:block/glados_core_front",
+    "side": "witherite:block/glados_core_side"
+  }
+}

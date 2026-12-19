@@ -1,6 +1,8 @@
 package com.thewitherite.registry;
 
 import com.thewitherite.WitheriteMod;
+import com.thewitherite.block.GelBlock;
+import com.thewitherite.block.GladosCoreBlock;
 import com.thewitherite.block.RubbleDoorBlock;
 import com.thewitherite.block.ReverseCommandBlock;
 import com.thewitherite.block.StormForgeBlock;
@@ -58,6 +60,22 @@ public final class ModBlocks {
 
     public static final RegistryObject<Block> WITHERITE_PORTAL = BLOCKS.register("witherite_portal",
             () -> new WitheritePortalBlock());
+
+    // Four gels for Story Mode: thin, glowing pads that change movement.
+    public static final RegistryObject<Block> SPEED_GEL = BLOCKS.register("speed_gel",
+            () -> new GelBlock(GelBlock.Kind.SPEED));
+
+    public static final RegistryObject<Block> REPULSION_GEL = BLOCKS.register("repulsion_gel",
+            () -> new GelBlock(GelBlock.Kind.REPULSION));
+
+    public static final RegistryObject<Block> WITHERITE_SPEED_GEL = BLOCKS.register("witherite_speed_gel",
+            () -> new GelBlock(GelBlock.Kind.WITHERITE_SPEED));
+
+    public static final RegistryObject<Block> WITHERITE_REPULSION_GEL = BLOCKS.register("witherite_repulsion_gel",
+            () -> new GelBlock(GelBlock.Kind.WITHERITE_REPULSION));
+
+    public static final RegistryObject<Block> GLADOS_CORE = BLOCKS.register("glados_core",
+            () -> new GladosCoreBlock());
 
     private ModBlocks() {
     }

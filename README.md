@@ -19,8 +19,11 @@ The Witherite expands the late game of CWSM: new ores and materials, powerful ge
 - **Witherite Dimension & Portal** — a dark dimension between the storm and the Nether, entered through a portal framed with Witherite/Stormite blocks; tainted wastes, stormite ore and new mobs.
 - **Dungeons, ruins and worldgen** — Rubble Dungeons (locked by a Debris Key, with a Storm Forge), Storm Bunkers, Human Ruins and broken portals.
 - **Difficulties & commands** — Hard and Impossible modes, the revival ritual, the `/witherite` command, 20 advancements and 5 Command Witherite tools.
-- **Original music** — three new ambient and boss tracks composed for the mod.
-- **Localization** — English and Russian.
+- **Story Mode** — a story campaign from a new **Story Mode** button on the title screen. You wake up as **Chell** in a ruined Aperture Science chamber, follow the opening cutscene, then save **GLaDOS** in the ruined Vought laboratory with the four gels, forge the full Witherite arsenal, enter the Witherite Dimension, survive the cascade resonance, defeat the Storm Star Symbiont, craft the Reverse Command Block, release the Reverse Wither Storm, switch GLaDOS on and watch the farewell at the broken wheat field. Progress is stored in the world save; `/witherite story [status|start|advance|restart]` is available to operators.
+- **Four gels and the GLaDOS Core** — **Speed Gel** (orange, accelerates without sticking), **Repulsion Gel** (blue, bounces you away), **Witherite Speed Gel** (accelerates and glues you to the pad) and **Witherite Sticky Repulsion Gel** (pushes you away, then pulls you back). They are thin pads crafted from slime, sugar and dye (Witherite versions add Witherite and glowstone dust). Right-click the GLaDOS Core while holding all four gels to stabilize it.
+- **Christmas mode** — `/witherite christmas [on|off|auto|status]`. On `auto` it activates from **December 1 to January 6**. While active, Witherite blocks and items use original Christmas textures, gentle snowfall and distant bells play on the client, and hostile monsters can drop **Holiday Gifts** and **Candy Canes**. Holiday Gifts open on right-click into a random festive treat.
+- **Original music** — six tracks composed for the mod: the dimension, storm and boss themes, plus `witherite_story`, `witherite_story_menu` and `witherite_you_are_free`. The farewell song has original English lyrics and synthesized vocals. No Portal 2 music or lyrics are copied, remixed or redistributed.
+- **Localization** — English and Russian (269 keys in each language).
 
 ## Requirements
 
@@ -35,7 +38,7 @@ Works in singleplayer and on dedicated servers.
 
 1. Install Minecraft Forge 47.4.28 (or another 1.20.1 Forge 47.2.0+ build).
 2. Install Cracker's Wither Storm Mod 4.2.1.
-3. Put `thewitherite-1.3.0.jar` into your `mods/` folder.
+3. Put `thewitherite-1.3.1.jar` into your `mods/` folder.
 
 ## Building from source
 
@@ -44,14 +47,14 @@ Works in singleplayer and on dedicated servers.
    - `libs/witherstormmod-1.20.1-4.2.1-all.jar`
    - `libs/crackerslib-forge-1.20.1-0.4.1.jar`
    (the `libs/` folder is git-ignored and the jars are **not** redistributed in this repository)
-3. Run `./gradlew build`. The mod jar will appear in `build/libs/thewitherite-1.3.0.jar`.
+3. Run `./gradlew build`. The mod jar will appear in `build/libs/thewitherite-1.3.1.jar`.
 
 ## Credits & permission
 
 - **nonamecrackers2** — author of [Cracker's Wither Storm Mod](https://modrinth.com/mod/crackers-wither-storm-mod) and CrackersLib. Thank you for creating CWSM and for the permission to publish this addon: *"This is cool and go ahead"* (December 15, 2026).
 - This addon includes modified Wither Storm entity textures from CWSM, used with permission from nonamecrackers2.
 - **MrKenkis** — creator and author of The Witherite.
-- **Kenkis AI** — co-developer, code and original music.
+- **Kenkis AI** — co-developer, code and original music (including the Story Mode score and the original lyrics of "You are free").
 - Minecraft Forge / Mojang.
 
 This is an unofficial addon: it is not affiliated with Mojang or the Minecraft Forge project, and CWSM/CrackersLib remain the property of nonamecrackers2.
@@ -68,6 +71,14 @@ All Rights Reserved — see [LICENSE.txt](LICENSE.txt). Third-party components (
 
 Добавляет визерит и буревит, новые руды, броню и инструменты, данжи и руины, Визеритовое измерение с порталом, скрытого супер-босса «Симбионт Звёздной Бури», усиленную Визер Шторм (3 головы, щит на 3 формиди-бомбы, дополнительные тела), Обратную бурю, режимы сложности Hard/Impossible, ритуал воскрешения, 20 достижений и команду `/witherite`. Есть английская и русская локализации.
 
-**Требования:** Minecraft 1.20.1, Forge 47.2.0+ (проверено на 47.4.28), Cracker's Wither Storm Mod 4.2.1+. CrackersLib уже встроен в `-all` jar CWSM, отдельно его ставить не нужно.
+**Режим истории (Story Mode)** — новая кнопка на титульном экране. Вы просыпаетесь как **Челл** в разрушенной лаборатории Aperture, смотрите вступительную катсцену, затем спасаете **GLaDOS** в заброшенной лаборатории Vought с помощью четырёх гелей, собираете полный визеритовый арсенал, входите в Визеритовое измерение, переживаете каскадный резонанс, побеждаете Симбионта Звёздной Бури, создаёте Обратный командный блок, выпускаете Обратную Визер Шторм, включаете GLaDOS и смотрите прощание на сломанном пшеничном поле. Прогресс хранится в сохранении мира; операторам доступна `/witherite story [status|start|advance|restart]`.
+
+**Четыре геля и ядро GLaDOS** — оранжевый гель скорости (ускоряет, не прилипает), синий гель отталкивания (отбрасывает), визеритовый гель скорости (ускоряет и удерживает на поверхности) и визеритовый липкий гель отталкивания (отбрасывает, затем притягивает обратно). Гели крафтятся из слизи, сахара и красителя (визеритовые версии — с визеритом и светопылью). ПКМ по ядру GLaDOS с четырьмя гелями стабилизирует его.
+
+**Рождественский режим** — `/witherite christmas [on|off|auto|status]`; в режиме `auto` активен с **1 декабря по 6 января**. Меняет текстуры трёх блоков и 16 предметов на оригинальные рождественские, добавляет снегопад и колокольчики, а враждебные мобы могут ронять **подарки** и **леденцы**. Подарок открывается ПКМ и даёт случайное угощение.
+
+**Музыка** — шесть оригинальных треков, включая темы измерения, бури, босса, `witherite_story`, `witherite_story_menu` и `witherite_you_are_free` с оригинальными английскими стихами и синтезированным вокалом. Музыка и тексты Portal 2 не копируются, не ремикшируются и не распространяются.
+
+**Требования:** Minecraft 1.20.1, Forge 47.2.0+ (проверено на 47.4.28), Cracker's Wither Storm Mod 4.2.1+. CrackersLib уже встроен в `-all` jar CWSM, отдельно его ставить не нужно. Файл мода — `thewitherite-1.3.1.jar`.
 
 **Кредиты:** nonamecrackers2 — автор Cracker's Wither Storm Mod и CrackersLib; разрешение на публикацию аддона получено 15.12.2026 («This is cool and go ahead»). Некоторые текстуры сущностей Визер Шторм — изменённые текстуры из CWSM, используются с разрешения автора. Автор аддона — **MrKenkis**, соавтор и композитор — **Kenkis AI**. Лицензия аддона — All Rights Reserved.

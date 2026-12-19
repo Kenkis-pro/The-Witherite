@@ -44,6 +44,13 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.WITHERITE_CHESTPLATE.get());
                         output.accept(ModItems.WITHERITE_LEGGINGS.get());
                         output.accept(ModItems.WITHERITE_BOOTS.get());
+                        output.accept(ModItems.SPEED_GEL_ITEM.get());
+                        output.accept(ModItems.REPULSION_GEL_ITEM.get());
+                        output.accept(ModItems.WITHERITE_SPEED_GEL_ITEM.get());
+                        output.accept(ModItems.WITHERITE_REPULSION_GEL_ITEM.get());
+                        output.accept(ModItems.GLADOS_CORE_ITEM.get());
+                        output.accept(ModItems.HOLIDAY_GIFT.get());
+                        output.accept(ModItems.CANDY_CANE.get());
                     })
                     .build());
 

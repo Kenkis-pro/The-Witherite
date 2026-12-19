@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "witherite:repulsion_gel"
+    },
+    {
+      "item": "witherite:repulsion_gel"
+    },
+    {
+      "item": "witherite:witherite"
+    },
+    {
+      "item": "minecraft:glowstone_dust"
+    }
+  ],
+  "result": {
+    "item": "witherite:witherite_repulsion_gel",
+    "count": 4
+  }
+}
