@@ -88,6 +88,31 @@ public final class ModItems {
                     new Item.Properties().rarity(Rarity.EPIC).fireResistant(),
                     "tooltip.witherite.glados_core", "tooltip.witherite.glados_core.hint"));
 
+    public static final RegistryObject<Item> PORTAL_GUN = ITEMS.register("portal_gun",
+            () -> new com.thewitherite.item.PortalGunItem(new Item.Properties().rarity(Rarity.EPIC)
+                    .fireResistant().stacksTo(1)));
+
+    // ------------------------------------------------------------------
+    // Aperture facility decorative blocks
+    // ------------------------------------------------------------------
+    public static final RegistryObject<BlockItem> APERTURE_PANEL_ITEM = ITEMS.register("aperture_panel",
+            () -> new BlockItem(ModBlocks.APERTURE_PANEL.get(), new Item.Properties().rarity(Rarity.RARE)));
+
+    public static final RegistryObject<BlockItem> APERTURE_DARK_PANEL_ITEM = ITEMS.register("aperture_dark_panel",
+            () -> new BlockItem(ModBlocks.APERTURE_DARK_PANEL.get(), new Item.Properties().rarity(Rarity.RARE)));
+
+    public static final RegistryObject<BlockItem> APERTURE_GLASS_ITEM = ITEMS.register("aperture_glass",
+            () -> new BlockItem(ModBlocks.APERTURE_GLASS.get(), new Item.Properties().rarity(Rarity.RARE)));
+
+    public static final RegistryObject<BlockItem> GLADOS_RING_ITEM = ITEMS.register("glados_ring",
+            () -> new BlockItem(ModBlocks.GLADOS_RING.get(), new Item.Properties().rarity(Rarity.EPIC)));
+
+    public static final RegistryObject<BlockItem> GLADOS_CABLE_ITEM = ITEMS.register("glados_cable",
+            () -> new BlockItem(ModBlocks.GLADOS_CABLE.get(), new Item.Properties().rarity(Rarity.EPIC)));
+
+    public static final RegistryObject<BlockItem> GLADOS_MONITOR_ITEM = ITEMS.register("glados_monitor",
+            () -> new BlockItem(ModBlocks.GLADOS_MONITOR.get(), new Item.Properties().rarity(Rarity.EPIC)));
+
     public static final RegistryObject<Item> HOLIDAY_GIFT = ITEMS.register("holiday_gift",
             () -> new HolidayGiftItem(new Item.Properties().rarity(Rarity.RARE).stacksTo(16)));
 

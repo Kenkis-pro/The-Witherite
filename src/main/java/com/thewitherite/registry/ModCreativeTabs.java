@@ -49,6 +49,13 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.WITHERITE_SPEED_GEL_ITEM.get());
                         output.accept(ModItems.WITHERITE_REPULSION_GEL_ITEM.get());
                         output.accept(ModItems.GLADOS_CORE_ITEM.get());
+                        output.accept(ModItems.PORTAL_GUN.get());
+                        output.accept(ModItems.APERTURE_PANEL_ITEM.get());
+                        output.accept(ModItems.APERTURE_DARK_PANEL_ITEM.get());
+                        output.accept(ModItems.APERTURE_GLASS_ITEM.get());
+                        output.accept(ModItems.GLADOS_RING_ITEM.get());
+                        output.accept(ModItems.GLADOS_CABLE_ITEM.get());
+                        output.accept(ModItems.GLADOS_MONITOR_ITEM.get());
                         output.accept(ModItems.HOLIDAY_GIFT.get());
                         output.accept(ModItems.CANDY_CANE.get());
                     })

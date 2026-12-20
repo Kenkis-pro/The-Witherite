@@ -39,7 +39,7 @@ public final class HolidayAmbience {
         }
         ticks++;
         RandomSource random = minecraft.level.random;
-        if ((ticks & 1) == 0) {
+        if ((ticks & 1) == 0 && com.thewitherite.config.WitheriteConfig.christmasSnow()) {
             for (int i = 0; i < 2; i++) {
                 double x = minecraft.player.getX() + (random.nextDouble() - 0.5D) * 26.0D;
                 double y = minecraft.player.getY() + 4.0D + random.nextDouble() * 9.0D;
@@ -50,7 +50,7 @@ public final class HolidayAmbience {
                 minecraft.level.addParticle(ParticleTypes.SNOWFLAKE, x, y, z, vx, vy, vz);
             }
         }
-        if (--bellTimer <= 0) {
+        if (--bellTimer <= 0 && com.thewitherite.config.WitheriteConfig.christmasBells()) {
             bellTimer = 380 + random.nextInt(420);
             double angle = random.nextDouble() * Math.PI * 2.0D;
             double distance = 14.0D + random.nextDouble() * 14.0D;

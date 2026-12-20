@@ -1,6 +1,7 @@
 package com.thewitherite.client;
 
 import com.thewitherite.story.StoryManager;
+import com.thewitherite.config.WitheriteConfig;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -55,7 +56,8 @@ public class StoryCutsceneScreen extends Screen {
     public void tick() {
         super.tick();
         this.slideTicks++;
-        if (this.slideTicks >= TICKS_PER_SLIDE) {
+        int duration = Math.max(25, Math.round(TICKS_PER_SLIDE * WitheriteConfig.cutsceneActSpeed() / 100.0F));
+        if (this.slideTicks >= duration) {
             this.advance();
         }
     }
@@ -79,10 +81,10 @@ public class StoryCutsceneScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE
+        if (WitheriteConfig.allowCutsceneSkip() && (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE
                 || keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER
                 || keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER
-                || keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT) {
+                || keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT)) {
             this.advance();
             return true;
         }

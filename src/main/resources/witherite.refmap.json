@@ -1,0 +1,14 @@
+{
+  "mappings": {
+    "com/thewitherite/mixin/PlayerRendererMixin": {
+      "getTextureLocation(Lnet/minecraft/client/player/AbstractClientPlayer;)Lnet/minecraft/resources/ResourceLocation;": "m_5478_(Lnet/minecraft/client/player/AbstractClientPlayer;)Lnet/minecraft/resources/ResourceLocation;"
+    }
+  },
+  "data": {
+    "searge": {
+      "com/thewitherite/mixin/PlayerRendererMixin": {
+        "getTextureLocation(Lnet/minecraft/client/player/AbstractClientPlayer;)Lnet/minecraft/resources/ResourceLocation;": "m_5478_(Lnet/minecraft/client/player/AbstractClientPlayer;)Lnet/minecraft/resources/ResourceLocation;"
+      }
+    }
+  }
+}

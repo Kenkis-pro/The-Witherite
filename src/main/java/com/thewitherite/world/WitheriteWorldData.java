@@ -23,6 +23,7 @@ public final class WitheriteWorldData extends SavedData {
     private long hardStartTime;
 
     private ChristmasMode christmasMode = ChristmasMode.AUTO;
+    private WorldMode worldMode = WorldMode.STANDARD;
 
     private boolean storyActive;
     private int storyStage;
@@ -31,11 +32,22 @@ public final class WitheriteWorldData extends SavedData {
     private long storyStartTime;
     private boolean storyBuilt;
     private boolean gladosSaved;
+    private int storySkin;
+    private int loreMask;
+    private int radioStage = -1;
+    private int radioLine;
     private BlockPos storyOrigin = BlockPos.ZERO;
     private BlockPos storyAperture = BlockPos.ZERO;
     private BlockPos storyLab = BlockPos.ZERO;
     private BlockPos storyGlados = BlockPos.ZERO;
     private BlockPos storyWheat = BlockPos.ZERO;
+
+    private boolean studyBuilt;
+    private boolean studyComplete;
+    private int studyProgress;
+    private BlockPos studyOrigin = BlockPos.ZERO;
+    private BlockPos studyWheat = BlockPos.ZERO;
+    private BlockPos studyGlados = BlockPos.ZERO;
 
     private double freezeX;
     private double freezeY;
@@ -147,6 +159,117 @@ public final class WitheriteWorldData extends SavedData {
 
     public static boolean christmasActive(MinecraftServer server) {
         return get(server).christmasMode.isActive();
+    }
+
+    // ------------------------------------------------------------------
+    // World mode
+    // ------------------------------------------------------------------
+
+    public WorldMode getWorldMode() {
+        return this.worldMode;
+    }
+
+    public void setWorldMode(WorldMode mode) {
+        this.worldMode = mode == null ? WorldMode.STANDARD : mode;
+        this.setDirty();
+    }
+
+    public int getStorySkin() {
+        return this.storySkin;
+    }
+
+    public void setStorySkin(int skin) {
+        this.storySkin = Math.max(0, Math.min(3, skin));
+        this.setDirty();
+    }
+
+    /** Bitmask of unlocked Aperture Archives lore entries. */
+    public int getLoreMask() {
+        return this.loreMask;
+    }
+
+    public void setLoreMask(int loreMask) {
+        this.loreMask = loreMask;
+        this.setDirty();
+    }
+
+    public void unlockLore(int index) {
+        if (index >= 0 && index < 31) {
+            this.loreMask |= (1 << index);
+            this.setDirty();
+        }
+    }
+
+    public int getRadioStage() {
+        return this.radioStage;
+    }
+
+    public int getRadioLine() {
+        return this.radioLine;
+    }
+
+    public void setRadioProgress(int stageOrdinal, int line) {
+        this.radioStage = stageOrdinal;
+        this.radioLine = line;
+        this.setDirty();
+    }
+
+    // ------------------------------------------------------------------
+    // Study Mode
+    // ------------------------------------------------------------------
+
+    public boolean isStudyBuilt() {
+        return this.studyBuilt;
+    }
+
+    public void setStudyBuilt(boolean studyBuilt) {
+        this.studyBuilt = studyBuilt;
+        this.setDirty();
+    }
+
+    public boolean isStudyComplete() {
+        return this.studyComplete;
+    }
+
+    public void setStudyComplete(boolean studyComplete) {
+        this.studyComplete = studyComplete;
+        this.setDirty();
+    }
+
+    public int getStudyProgress() {
+        return this.studyProgress;
+    }
+
+    public void setStudyProgress(int studyProgress) {
+        this.studyProgress = studyProgress;
+        this.setDirty();
+    }
+
+    public BlockPos getStudyOrigin() {
+        return this.studyOrigin;
+    }
+
+    public void setStudyOrigin(BlockPos pos) {
+        this.studyOrigin = pos.immutable();
+        this.setDirty();
+    }
+
+    public BlockPos getStudyWheat() {
+        return this.studyWheat;
+    }
+
+    public void setStudyWheat(BlockPos pos) {
+        this.studyWheat = pos.immutable();
+        this.setDirty();
+    }
+
+    public BlockPos getStudyGlados() {
+        return this.studyGlados;
+    }
+
+    public void setStudyGlados(BlockPos pos) {
+        this.studyGlados = pos.immutable();
+        this.setDirty();
     }
 
     // ------------------------------------------------------------------
@@ -329,10 +452,21 @@ public final class WitheriteWorldData extends SavedData {
         data.difficulty = WitheriteDifficulty.byId(tag.getString("Difficulty"));
         data.hardStartTime = tag.getLong("HardStart");
         data.christmasMode = ChristmasMode.byId(tag.getString("ChristmasMode"));
+        data.worldMode = WorldMode.byId(tag.getString("WorldMode"));
 
         data.storyActive = tag.getBoolean("StoryActive");
         data.storyStage = tag.getInt("StoryStage");
         data.storyCutscene = tag.getInt("StoryCutscene");
+        if (tag.contains("StoryActive") || tag.contains("StoryStage")) {
+            int version = tag.getInt("DataVersion");
+            if (version < 2) {
+                data.storyStage = com.thewitherite.story.StoryStage.byLegacyOrdinal(data.storyStage).ordinal();
+            }
+        }
+        data.storySkin = tag.getInt("StorySkin");
+        data.loreMask = tag.getInt("LoreMask");
+        data.radioStage = tag.contains("RadioStage") ? tag.getInt("RadioStage") : -1;
+        data.radioLine = tag.getInt("RadioLine");
         if (tag.hasUUID("StoryOwner")) {
             data.storyOwner = tag.getUUID("StoryOwner");
         }
@@ -344,6 +478,13 @@ public final class WitheriteWorldData extends SavedData {
         data.storyLab = readPos(tag, "StoryLab");
         data.storyGlados = readPos(tag, "StoryGlados");
         data.storyWheat = readPos(tag, "StoryWheat");
+
+        data.studyBuilt = tag.getBoolean("StudyBuilt");
+        data.studyComplete = tag.getBoolean("StudyComplete");
+        data.studyProgress = tag.getInt("StudyProgress");
+        data.studyOrigin = readPos(tag, "StudyOrigin");
+        data.studyWheat = readPos(tag, "StudyWheat");
+        data.studyGlados = readPos(tag, "StudyGlados");
 
         data.freezeX = tag.getDouble("FreezeX");
         data.freezeY = tag.getDouble("FreezeY");
@@ -372,10 +513,16 @@ public final class WitheriteWorldData extends SavedData {
         tag.putString("Difficulty", this.difficulty.id());
         tag.putLong("HardStart", this.hardStartTime);
         tag.putString("ChristmasMode", this.christmasMode.id());
+        tag.putString("WorldMode", this.worldMode.id());
+        tag.putInt("DataVersion", 2);
 
         tag.putBoolean("StoryActive", this.storyActive);
         tag.putInt("StoryStage", this.storyStage);
         tag.putInt("StoryCutscene", this.storyCutscene);
+        tag.putInt("StorySkin", this.storySkin);
+        tag.putInt("LoreMask", this.loreMask);
+        tag.putInt("RadioStage", this.radioStage);
+        tag.putInt("RadioLine", this.radioLine);
         if (this.storyOwner != null) {
             tag.putUUID("StoryOwner", this.storyOwner);
         }
@@ -387,6 +534,13 @@ public final class WitheriteWorldData extends SavedData {
         writePos(tag, "StoryLab", this.storyLab);
         writePos(tag, "StoryGlados", this.storyGlados);
         writePos(tag, "StoryWheat", this.storyWheat);
+
+        tag.putBoolean("StudyBuilt", this.studyBuilt);
+        tag.putBoolean("StudyComplete", this.studyComplete);
+        tag.putInt("StudyProgress", this.studyProgress);
+        writePos(tag, "StudyOrigin", this.studyOrigin);
+        writePos(tag, "StudyWheat", this.studyWheat);
+        writePos(tag, "StudyGlados", this.studyGlados);
 
         tag.putDouble("FreezeX", this.freezeX);
         tag.putDouble("FreezeY", this.freezeY);

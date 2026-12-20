@@ -74,7 +74,7 @@ dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:$minecraft_version-$forge_version")
     // A 3rd party mod, which needs to be deobfuscated from SRG names to the mappings we're using
     // implementation renamer.dependency('mezz.jei:jei-1.20.1-forge:15.20.0.129')
-    // annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
+    // annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
     // Cracker's Wither Storm Mod 4.2.1 + CrackersLib. These are only needed at compile time;
     // at runtime the player installs the real mods. They are kept out of the produced jar.
@@ -128,10 +128,7 @@ tasks.named('jar', Jar) {
 renamer.mappings.from minecraft.dependency.toSrgFile
 
 // If you are choosing to use mixins, you must give Renamer the additional information for it to handle the refmaps.
-//renamer.enableMixinRefmaps {
-//    config "${mod_id}.mixins.json"
-//    refMap "${mod_id}.refmap.json"
-//}
+// Mixin refmaps are maintained by hand in src/main/resources/witherite.refmap.json.
 
 // Creates a task named 'renameJar'
 renamer.classes(tasks.named('jar', Jar)) {

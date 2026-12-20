@@ -3,6 +3,7 @@ package com.thewitherite.registry;
 import com.thewitherite.WitheriteMod;
 import com.thewitherite.block.GelBlock;
 import com.thewitherite.block.GladosCoreBlock;
+import com.thewitherite.block.PortalGunPortalBlock;
 import com.thewitherite.block.RubbleDoorBlock;
 import com.thewitherite.block.ReverseCommandBlock;
 import com.thewitherite.block.StormForgeBlock;
@@ -76,6 +77,46 @@ public final class ModBlocks {
 
     public static final RegistryObject<Block> GLADOS_CORE = BLOCKS.register("glados_core",
             () -> new GladosCoreBlock());
+
+    // ------------------------------------------------------------------
+    // Aperture facility blocks and the Portal Device portals
+    // ------------------------------------------------------------------
+    public static final RegistryObject<Block> APERTURE_PANEL = BLOCKS.register("aperture_panel",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+                    .strength(6.0F, 20.0F)
+                    .sound(SoundType.METAL)));
+
+    public static final RegistryObject<Block> APERTURE_DARK_PANEL = BLOCKS.register("aperture_dark_panel",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.NETHERITE_BLOCK)
+                    .strength(8.0F, 30.0F)
+                    .sound(SoundType.NETHERITE_BLOCK)));
+
+    public static final RegistryObject<Block> APERTURE_GLASS = BLOCKS.register("aperture_glass",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.GLASS)
+                    .strength(1.2F, 6.0F)
+                    .noOcclusion()
+                    .lightLevel(state -> 3)
+                    .sound(SoundType.GLASS)));
+
+    public static final RegistryObject<Block> GLADOS_RING = BLOCKS.register("glados_ring",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+                    .strength(25.0F, 1200.0F)
+                    .lightLevel(state -> 8)
+                    .sound(SoundType.NETHERITE_BLOCK)));
+
+    public static final RegistryObject<Block> GLADOS_CABLE = BLOCKS.register("glados_cable",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.CHAIN)
+                    .strength(12.0F, 1200.0F)
+                    .sound(SoundType.CHAIN)));
+
+    public static final RegistryObject<Block> GLADOS_MONITOR = BLOCKS.register("glados_monitor",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+                    .strength(10.0F, 1200.0F)
+                    .lightLevel(state -> 9)
+                    .sound(SoundType.GLASS)));
+
+    public static final RegistryObject<Block> PORTAL_GUN_PORTAL = BLOCKS.register("portal_gun_portal",
+            () -> new PortalGunPortalBlock());
 
     private ModBlocks() {
     }

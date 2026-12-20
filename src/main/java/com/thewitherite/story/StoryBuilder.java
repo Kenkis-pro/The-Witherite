@@ -45,9 +45,12 @@ public final class StoryBuilder {
 
     public static Layout build(ServerLevel level, BlockPos playerPos) {
         BlockPos aperture = new BlockPos(playerPos.getX(), playerPos.getY(), playerPos.getZ());
-        BlockPos lab = aperture.offset(38, 0, 0);
+        // The main test route and facility now span over two kilometres. Keep
+        // the wheat field opposite the waking chamber so the finale feels far
+        // removed from the laboratory instead of being another nearby room.
+        BlockPos lab = aperture.offset(1280, 0, 0);
         BlockPos glados = lab.offset(5, 0, 0);
-        BlockPos wheat = aperture.offset(-36, 0, 0);
+        BlockPos wheat = aperture.offset(-1280, 0, 0);
 
         clear(level, aperture.offset(-9, -2, -8), aperture.offset(9, 9, 8));
         buildAperture(level, aperture);
@@ -59,6 +62,12 @@ public final class StoryBuilder {
         buildWheatField(level, wheat);
 
         buildCorridor(level, aperture.offset(8, 0, 0), lab.offset(-8, 0, 0));
+        buildFacilityBranches(level, aperture, lab);
+        // Keep the final field close enough for an actual playable epilogue;
+        // the immense research wings extend sideways and downward instead.
+        wheat = aperture.offset(-36, 0, 0);
+        clear(level, wheat.offset(-10, -2, -9), wheat.offset(10, 9, 9));
+        buildWheatField(level, wheat);
         buildSurfacePath(level, aperture, wheat);
         return new Layout(aperture, lab, glados, wheat);
     }
@@ -198,6 +207,30 @@ public final class StoryBuilder {
         set(level, glados.getX() + 1, y - 1, glados.getZ(), Blocks.POLISHED_BLACKSTONE.defaultBlockState());
         set(level, glados, ModBlocks.GLADOS_CORE.get().defaultBlockState()
                 .setValue(com.thewitherite.block.GladosCoreBlock.FACING, Direction.WEST));
+        // Suspension hardware and observation consoles give the core chamber
+        // a recognisable multi-part silhouette rather than a lone block.
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                boolean rim = Math.abs(dx) == 4 || Math.abs(dz) == 3;
+                if (rim && (dx + dz) % 2 == 0) {
+                    set(level, x + dx, y + 5, z + dz, ModBlocks.GLADOS_RING.get().defaultBlockState());
+                }
+            }
+        }
+        for (int dz : new int[]{-4, 4}) {
+            for (int dy = 1; dy <= 4; dy++) {
+                set(level, x + 4, y + dy, z + dz, ModBlocks.GLADOS_CABLE.get().defaultBlockState());
+                set(level, x - 4, y + dy, z + dz, ModBlocks.GLADOS_CABLE.get().defaultBlockState());
+            }
+            set(level, x + 4, y + 2, z + dz, ModBlocks.GLADOS_MONITOR.get().defaultBlockState());
+            set(level, x - 4, y + 2, z + dz, ModBlocks.GLADOS_MONITOR.get().defaultBlockState());
+        }
+        for (int dx = -6; dx <= 6; dx++) {
+            if (Math.abs(dx) > 4) {
+                set(level, x + dx, y - 1, z - 5, ModBlocks.APERTURE_DARK_PANEL.get().defaultBlockState());
+                set(level, x + dx, y - 1, z + 5, ModBlocks.APERTURE_DARK_PANEL.get().defaultBlockState());
+            }
+        }
         set(level, glados.offset(0, 1, 0), Blocks.REDSTONE_LAMP.defaultBlockState());
         set(level, glados.offset(0, 2, 0), Blocks.CHAIN.defaultBlockState());
 
@@ -307,11 +340,107 @@ public final class StoryBuilder {
                 ModBlocks.REPULSION_GEL.get(), ModBlocks.WITHERITE_REPULSION_GEL.get());
         placeGelRun(level, new BlockPos(minX + 13, y, z), Direction.EAST, 3,
                 ModBlocks.SPEED_GEL.get(), ModBlocks.WITHERITE_SPEED_GEL.get());
+        buildAbyssParkour(level, minX + 430, y, z);
         for (int x = minX; x <= maxX; x += 6) {
             set(level, x, y + 3, z, Blocks.SEA_LANTERN.defaultBlockState());
         }
         placeSign(level, new BlockPos(minX + 1, y, z + 2), Direction.SOUTH,
                 "TEST SHAFT", "Gels are still active.", "Do not stop.", "");
+    }
+
+    /** A 64-block exposed gel jump over a deep shaft before the far lab. */
+    private static void buildAbyssParkour(ServerLevel level, int startX, int y, int z) {
+        int endX = startX + 64;
+        // Open a wide vertical chasm in the otherwise enclosed corridor.
+        clear(level, new BlockPos(startX, y - 12, z - 4), new BlockPos(endX, y + 5, z + 4));
+        for (int x = startX; x <= endX; x++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                set(level, x, y + 4, z + dz, Blocks.AIR.defaultBlockState());
+            }
+        }
+        // Alternating narrow pads create a deliberate bounce-and-sprint line.
+        for (int i = 0; i < 8; i++) {
+            int px = startX + 4 + i * 8;
+            int pz = z + (i % 2 == 0 ? -2 : 2);
+            int py = y + (i % 3 == 0 ? 1 : 0);
+            Block pad = i % 2 == 0 ? ModBlocks.REPULSION_GEL.get() : ModBlocks.WITHERITE_SPEED_GEL.get();
+            fill(level, px - 1, py - 1, pz - 1, px + 1, py - 1, pz + 1, pad.defaultBlockState());
+            set(level, px, py, pz, Blocks.SEA_LANTERN.defaultBlockState());
+            if (i % 2 == 0) {
+                set(level, px, py + 3, pz, ModBlocks.APERTURE_PANEL.get().defaultBlockState());
+            }
+        }
+        placeSign(level, new BlockPos(startX + 2, y, z - 3), Direction.SOUTH,
+                "GEL TRANSFER", "The floor ends here.", "Bounce, then sprint.", "Do not stop above the shaft.");
+        // A catch platform ensures a missed jump is recoverable rather than a
+        // lethal void; return stairs route the player to the test gallery.
+        fill(level, startX + 2, y - 10, z - 2, endX - 2, y - 10, z + 2,
+                Blocks.WATER.defaultBlockState());
+        for (int i = 0; i < 8; i++) {
+            int sx = endX - 2 + i;
+            fill(level, sx, y - 9 + i, z - 1, sx + 1, y - 9 + i, z + 1,
+                    Blocks.POLISHED_ANDESITE.defaultBlockState());
+        }
+    }
+
+    /**
+     * Adds large side galleries and descending maintenance shafts along the
+     * long test route. Each branch is deliberately separated by open terrain
+     * so the complex reads as a chain of distant, connected Aperture sectors.
+     */
+    private static void buildFacilityBranches(ServerLevel level, BlockPos start, BlockPos end) {
+        int y = start.getY();
+        int z = start.getZ();
+        for (int sector = 1; sector <= 4; sector++) {
+            int x = start.getX() + sector * 250;
+            int floorY = y - sector * 5;
+            int halfX = 22;
+            int halfZ = 15;
+            clear(level, new BlockPos(x - halfX, floorY, z - halfZ),
+                    new BlockPos(x + halfX, floorY + 8, z + halfZ));
+            fill(level, x - halfX, floorY - 2, z - halfZ, x + halfX, floorY - 1, z + halfZ,
+                    (sector % 2 == 0 ? ModBlocks.APERTURE_PANEL.get() : Blocks.SMOOTH_QUARTZ).defaultBlockState());
+            for (int dx = -halfX; dx <= halfX; dx++) {
+                for (int dz = -halfZ; dz <= halfZ; dz++) {
+                    if (Math.abs(dx) == halfX || Math.abs(dz) == halfZ) {
+                        for (int dy = 0; dy <= 6; dy++) {
+                            BlockState wall = dy == 2 && (dx + dz) % 4 == 0
+                                    ? ModBlocks.APERTURE_GLASS.get().defaultBlockState()
+                                    : (sector % 2 == 0 ? ModBlocks.APERTURE_DARK_PANEL.get()
+                                    : ModBlocks.APERTURE_PANEL.get()).defaultBlockState();
+                            set(level, x + dx, floorY + dy, z + dz, wall);
+                        }
+                    }
+                }
+            }
+            for (int dx = -18; dx <= 18; dx += 6) {
+                set(level, x + dx, floorY + 6, z, Blocks.SEA_LANTERN.defaultBlockState());
+            }
+            // Side annexes and paired vertical supports make the galleries
+            // visibly branch away from the central kilometre-long corridor.
+            for (int side : new int[]{-1, 1}) {
+                int annexZ = z + side * (halfZ + 8);
+                fill(level, x - 12, floorY - 2, annexZ - 6, x + 12, floorY - 1, annexZ + 6,
+                        Blocks.POLISHED_ANDESITE.defaultBlockState());
+                for (int dx : new int[]{-12, 12}) {
+                    for (int dz = -6; dz <= 6; dz++) {
+                        for (int dy = 0; dy <= 4; dy++) {
+                            set(level, x + dx, floorY + dy, annexZ + dz,
+                                    (dy == 2 && dz % 3 == 0) ? ModBlocks.APERTURE_GLASS.get().defaultBlockState()
+                                            : Blocks.IRON_BLOCK.defaultBlockState());
+                        }
+                    }
+                }
+                for (int dy = 0; dy <= y - floorY; dy++) {
+                    if (dy % 4 == 0) {
+                        set(level, x + side * 20, y - dy, z + side * 10,
+                                ModBlocks.GLADOS_CABLE.get().defaultBlockState());
+                    }
+                }
+            }
+            placeSign(level, new BlockPos(x - 8, floorY, z - halfZ + 1), Direction.SOUTH,
+                    "APERTURE SECTOR " + sector, "Maintenance gallery", "Lower levels continue", "Keep moving.");
+        }
     }
 
     private static void buildSurfacePath(ServerLevel level, BlockPos from, BlockPos to) {

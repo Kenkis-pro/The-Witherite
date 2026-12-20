@@ -1,5 +1,6 @@
 package com.thewitherite.client;
 
+import com.thewitherite.story.StorySkin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -27,6 +28,7 @@ public class StoryModeScreen extends Screen {
     private int descriptionY;
     private int hintY;
     private int footerY;
+    private StorySkin selectedSkin;
 
     public StoryModeScreen(Screen parent) {
         super(Component.translatable("screen.witherite.story_mode.title"));
@@ -35,6 +37,7 @@ public class StoryModeScreen extends Screen {
 
     @Override
     protected void init() {
+        this.selectedSkin = StorySkin.byOrdinal(ClientStory.skin());
         int textWidth = Math.min(420, Math.max(160, this.width - 40));
         this.descriptionLines = this.font.split(
                 Component.translatable("screen.witherite.story_mode.description"), textWidth);
@@ -45,7 +48,7 @@ public class StoryModeScreen extends Screen {
         // the hub still fits small (240p-equivalent) GUI scales.
         int textHeight = 28 + this.descriptionLines.size() * LINE_HEIGHT + 4
                 + this.hintLines.size() * LINE_HEIGHT;
-        int buttonsHeight = 20 + 6 + 20 + 6 + 20;
+        int buttonsHeight = 20 + 6 + 20 + 6 + 20 + 6 + 20;
         int footerReserve = 18;
         int total = textHeight + 8 + buttonsHeight;
         int start = Math.max(4, (this.height - footerReserve - total) / 2);
@@ -59,12 +62,21 @@ public class StoryModeScreen extends Screen {
 
         int cx = this.width / 2;
         this.addRenderableWidget(Button.builder(
+                        this.skinLabel(),
+                        button -> {
+                            this.selectedSkin = this.selectedSkin.cycle(1);
+                            ClientStory.requestSkin(this.selectedSkin.ordinal());
+                            button.setMessage(this.skinLabel());
+                        })
+                .bounds(cx - 110, buttonsTop, 220, 20)
+                .build());
+        this.addRenderableWidget(Button.builder(
                         Component.translatable("screen.witherite.story_mode.new_world"),
                         button -> {
                             ClientStory.requestStart();
                             CreateWorldScreen.openFresh(this.minecraft, this);
                         })
-                .bounds(cx - 110, buttonsTop, 220, 20)
+                .bounds(cx - 110, buttonsTop + 26, 220, 20)
                 .build());
         this.addRenderableWidget(Button.builder(
                         Component.translatable("screen.witherite.story_mode.load_world"),
@@ -72,13 +84,17 @@ public class StoryModeScreen extends Screen {
                             ClientStory.requestStart();
                             Minecraft.getInstance().setScreen(new SelectWorldScreen(this));
                         })
-                .bounds(cx - 110, buttonsTop + 26, 220, 20)
+                .bounds(cx - 110, buttonsTop + 52, 220, 20)
                 .build());
         this.addRenderableWidget(Button.builder(
                         Component.translatable("gui.back"),
                         button -> this.onClose())
-                .bounds(cx - 110, buttonsTop + 62, 220, 20)
+                .bounds(cx - 110, buttonsTop + 78, 220, 20)
                 .build());
+    }
+
+    private Component skinLabel() {
+        return Component.translatable("screen.witherite.story_mode.skin_select", this.selectedSkin.displayName());
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.thewitherite.client;
 
 import com.thewitherite.story.StoryStage;
+import com.thewitherite.config.WitheriteConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -21,7 +22,8 @@ public final class StoryHudOverlay {
         if (minecraft.player == null || minecraft.options.hideGui) {
             return;
         }
-        if (!ClientStory.isActive() || minecraft.screen instanceof StoryCutsceneScreen) {
+        if (!ClientStory.isActive() || !WitheriteConfig.storyHudEnabled()
+                || minecraft.screen instanceof StoryCutsceneScreen) {
             return;
         }
         StoryStage stage = StoryStage.byOrdinal(ClientStory.stage());
@@ -34,8 +36,11 @@ public final class StoryHudOverlay {
         Component objective = Component.translatable(objectiveKey(stage));
         List<FormattedCharSequence> lines = font.split(objective, 196);
 
-        int x = 8;
-        int y = 8;
+        float scale = Math.max(0.5F, WitheriteConfig.storyHudScale() / 100.0F);
+        graphics.pose().pushPose();
+        graphics.pose().scale(scale, scale, 1.0F);
+        int x = Math.round(8 / scale);
+        int y = Math.round(8 / scale);
         int lineHeight = 10;
         int boxWidth = 208;
         int boxHeight = 18 + lines.size() * lineHeight + 4;
@@ -47,12 +52,14 @@ public final class StoryHudOverlay {
             graphics.drawString(font, line, x + 8, ty, 0xFFEDE6FF, true);
             ty += lineHeight;
         }
+        graphics.pose().popPose();
     }
 
     private static String objectiveKey(StoryStage stage) {
         return switch (stage) {
             case NOT_STARTED -> "hud.witherite.story.header";
             case CUTSCENE -> "message.witherite.story.objective.cutscene";
+            case PORTAL_TRIALS -> "message.witherite.story.objective.portal_trials";
             case ARSENAL -> "message.witherite.story.objective.arsenal";
             case ENTER_DIMENSION -> "message.witherite.story.objective.enter_dimension";
             case DEFEAT_SYMBIONT -> "message.witherite.story.objective.defeat_symbiont";
@@ -60,6 +67,7 @@ public final class StoryHudOverlay {
             case SUMMON_REVERSE -> "message.witherite.story.objective.summon_reverse";
             case ACTIVATE_GLADOS -> "message.witherite.story.objective.activate_glados";
             case FAREWELL -> "message.witherite.story.objective.farewell";
+            case EPILOGUE -> "message.witherite.story.objective.epilogue";
             case COMPLETED -> "message.witherite.story.completed";
         };
     }

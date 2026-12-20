@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "orange=false,style=0": { "model": "witherite:block/portal_gun_portal" },
+    "orange=false,style=1": { "model": "witherite:block/portal_gun_portal" },
+    "orange=false,style=2": { "model": "witherite:block/portal_gun_portal" },
+    "orange=true,style=0": { "model": "witherite:block/portal_gun_portal" },
+    "orange=true,style=1": { "model": "witherite:block/portal_gun_portal" },
+    "orange=true,style=2": { "model": "witherite:block/portal_gun_portal" }
+  }
+}

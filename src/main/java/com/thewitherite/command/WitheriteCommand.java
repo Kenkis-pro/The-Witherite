@@ -56,6 +56,16 @@ public final class WitheriteCommand {
                                 })
                                 .executes(context -> locate(context, StringArgumentType.getString(context, "structure")))))
                 .then(Commands.literal("status").executes(WitheriteCommand::status))
+                .then(Commands.literal("mode")
+                        .then(Commands.argument("mode", StringArgumentType.word())
+                                .suggests((context, builder) -> {
+                                    builder.suggest("standard");
+                                    builder.suggest("story");
+                                    builder.suggest("study");
+                                    builder.suggest("christmas");
+                                    return builder.buildFuture();
+                                })
+                                .executes(WitheriteCommand::setWorldMode)))
                 .then(Commands.literal("dimension").executes(WitheriteCommand::dimension))
                 .then(Commands.literal("clear_debris")
                         .requires(source -> source.hasPermission(2))
@@ -105,6 +115,34 @@ public final class WitheriteCommand {
             return 0;
         }
         com.thewitherite.story.StoryManager.handleAction(player, "start", 0);
+        return 1;
+    }
+
+    private static int setWorldMode(CommandContext<CommandSourceStack> context) {
+        String raw = StringArgumentType.getString(context, "mode");
+        com.thewitherite.world.WorldMode mode = com.thewitherite.world.WorldMode.byId(raw);
+        if (!mode.id().equalsIgnoreCase(raw)) {
+            context.getSource().sendFailure(Component.translatable("message.witherite.mode.unknown", raw));
+            return 0;
+        }
+        ServerPlayer player = context.getSource().getPlayer();
+        if (mode == com.thewitherite.world.WorldMode.STUDY && player == null) {
+            context.getSource().sendFailure(Component.translatable("message.witherite.players_only"));
+            return 0;
+        }
+        WitheriteWorldData data = WitheriteWorldData.story(context.getSource().getServer());
+        data.setWorldMode(mode);
+        if (mode == com.thewitherite.world.WorldMode.STORY && player != null) {
+            com.thewitherite.story.StoryManager.handleAction(player, "start", 0);
+        } else if (mode == com.thewitherite.world.WorldMode.STUDY) {
+            com.thewitherite.story.StudyManager.ensureBuilt(context.getSource().getServer(), player);
+        } else if (mode == com.thewitherite.world.WorldMode.CHRISTMAS) {
+            WitheriteWorldData.setChristmasMode(context.getSource().getServer(), com.thewitherite.world.ChristmasMode.ON);
+            ModNetwork.broadcastChristmas(context.getSource().getServer());
+        }
+        ModNetwork.broadcastStory(context.getSource().getServer());
+        context.getSource().sendSuccess(() -> Component.translatable("message.witherite.mode.set", mode.displayName())
+                .withStyle(ChatFormatting.AQUA), true);
         return 1;
     }
 

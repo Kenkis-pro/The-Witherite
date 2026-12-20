@@ -8,8 +8,11 @@ import com.thewitherite.registry.ModBlocks;
 import com.thewitherite.registry.ModEntities;
 import com.thewitherite.registry.ModItems;
 import com.thewitherite.storm.EnhancedStorms;
+import com.thewitherite.config.WitheriteConfig;
+import com.thewitherite.world.ChristmasMode;
 import com.thewitherite.world.WitheriteDimension;
 import com.thewitherite.world.WitheriteWorldData;
+import com.thewitherite.world.WorldMode;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -113,6 +116,11 @@ public final class StoryManager {
         switch (key) {
             case "start" -> startStory(player, server, data);
             case "cutscene_done" -> completeCutscene(player, server, data, value);
+            case "skin" -> {
+                data.setStorySkin(value);
+                ModNetwork.sendStory(player);
+            }
+            case "world_mode" -> applyWorldMode(player, server, data, value);
             case "advance" -> {
                 if (player.hasPermissions(2)) {
                     forceAdvance(server, data);
@@ -126,6 +134,32 @@ public final class StoryManager {
             default -> {
             }
         }
+    }
+
+    private static void applyWorldMode(ServerPlayer player, MinecraftServer server, WitheriteWorldData data, int value) {
+        if (!WitheriteConfig.enableWorldModes()) {
+            return;
+        }
+        WorldMode mode = WorldMode.byOrdinal(value);
+        boolean freshWorld = !data.isStoryActive() && data.getWorldMode() == WorldMode.STANDARD
+                && !data.isStudyBuilt();
+        if (!freshWorld && !player.hasPermissions(2)) {
+            player.displayClientMessage(Component.translatable("message.witherite.mode.not_allowed")
+                    .withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        data.setWorldMode(mode);
+        if (mode == WorldMode.CHRISTMAS && WitheriteConfig.christmasSnowInWorldModes()) {
+            WitheriteWorldData.setChristmasMode(server, ChristmasMode.ON);
+            ModNetwork.broadcastChristmas(server);
+        } else if (mode == WorldMode.STUDY && WitheriteConfig.enableStudyMode()) {
+            StudyManager.ensureBuilt(server, player);
+        } else if (mode == WorldMode.STORY && !data.isStoryActive() && WitheriteConfig.autoStartStory()) {
+            startStory(player, server, data);
+        }
+        ModNetwork.broadcastStory(server);
+        player.displayClientMessage(Component.translatable("message.witherite.mode.set", mode.displayName())
+                .withStyle(ChatFormatting.AQUA), false);
     }
 
     /** Called when a player interacts with a GLaDOS core block. */
@@ -155,7 +189,7 @@ public final class StoryManager {
         // The cracked core has to be held together with the four gels before it can wake.
         boolean justStabilized = false;
         if (!data.isGladosSaved()) {
-            if (!stabilizeGlados(player, data, pos)) {
+            if (!stabilizeGlados(server, player, data, pos)) {
                 player.displayClientMessage(Component.translatable("message.witherite.glados.needs_gels")
                         .withStyle(ChatFormatting.GRAY), true);
                 return;
@@ -286,7 +320,7 @@ public final class StoryManager {
         } else {
             BlockPos origin = player.blockPosition();
             layout = StoryBuilder.build(level, origin);
-            data.setStoryBuilt(true);
+        data.setStoryBuilt(true);
             data.setStoryOrigin(origin);
             data.setStoryAperture(layout.aperture());
             data.setStoryLab(layout.lab());
@@ -297,8 +331,10 @@ public final class StoryManager {
         data.setStoryActive(true);
         data.setStoryOwner(player.getUUID());
         data.setStoryStartTime(level.getGameTime());
-        data.setStoryStage(StoryStage.CUTSCENE.ordinal());
+        changeStage(server, data, StoryStage.CUTSCENE);
         data.setStoryCutscene(CUTSCENE_OPENING);
+        unlockLore(server, data, player, LoreEntry.APERTURE_1947);
+        unlockLore(server, data, player, LoreEntry.CAVE_JOHNSON);
 
         // Chell wakes up with nothing but the clothes on her back.
         player.getInventory().clearContent();
@@ -338,10 +374,12 @@ public final class StoryManager {
         data.clearFreeze();
 
         if (id == CUTSCENE_OPENING) {
-            data.setStoryStage(StoryStage.ARSENAL.ordinal());
-            broadcast(server, "message.witherite.story.objective.arsenal", ChatFormatting.AQUA);
+            changeStage(server, data, StoryStage.PORTAL_TRIALS);
+            grantPortalGun(player);
+            broadcast(server, "message.witherite.story.objective.portal_trials", ChatFormatting.AQUA);
+            unlockLore(server, data, player, LoreEntry.HANDHELD_PORTAL_DEVICE);
         } else if (id == CUTSCENE_CASCADE) {
-            data.setStoryStage(StoryStage.DEFEAT_SYMBIONT.ordinal());
+            changeStage(server, data, StoryStage.DEFEAT_SYMBIONT);
             ServerLevel dim = WitheriteDimension.level(server);
             if (dim != null) {
                 if (player.level() instanceof ServerLevel playerLevel && playerLevel.dimension().equals(WitheriteDimension.KEY)) {
@@ -355,8 +393,9 @@ public final class StoryManager {
             broadcast(server, "message.witherite.story.objective.defeat_symbiont", ChatFormatting.AQUA);
             broadcast(server, "message.witherite.story.cascade_done", ChatFormatting.LIGHT_PURPLE);
         } else if (id == CUTSCENE_FAREWELL) {
-            data.setStoryStage(StoryStage.COMPLETED.ordinal());
-            broadcast(server, "message.witherite.story.completed", ChatFormatting.GOLD);
+            changeStage(server, data, StoryStage.EPILOGUE);
+            broadcast(server, "message.witherite.story.objective.epilogue", ChatFormatting.AQUA);
+            unlockLore(server, data, player, LoreEntry.WHEAT_FIELD);
             ServerLevel overworld = server.overworld();
             BlockPos wheat = data.getStoryWheat();
             if (wheat.equals(BlockPos.ZERO)) {
@@ -368,6 +407,109 @@ public final class StoryManager {
         }
         syncGladosCore(server, data);
         ModNetwork.broadcastStory(server);
+    }
+
+    /** Moves the story to a new stage and restarts the radio line queue for it. */
+    private static void changeStage(MinecraftServer server, WitheriteWorldData data, StoryStage stage) {
+        data.setStoryStage(stage.ordinal());
+        data.setRadioProgress(-1, 0);
+        if (server != null) {
+            ModNetwork.broadcastStory(server);
+        }
+    }
+
+    private static void finishEpilogue(MinecraftServer server, WitheriteWorldData data, ServerPlayer player) {
+        if (StoryStage.byOrdinal(data.getStoryStage()) != StoryStage.EPILOGUE) {
+            return;
+        }
+        changeStage(server, data, StoryStage.COMPLETED);
+        broadcast(server, "message.witherite.story.completed", ChatFormatting.GOLD);
+        unlockLore(server, data, player, LoreEntry.GLADOS);
+        unlockLore(server, data, player, LoreEntry.POTATOS);
+        unlockLore(server, data, player, LoreEntry.COMPANION_CUBE);
+        if (player != null) {
+            player.playNotifySound(SoundEvents.BELL_RESONATE, SoundSource.MASTER, 1.0F, 1.0F);
+        }
+    }
+
+    /** Gives the story owner a portal gun (once): the first test of Story Mode. */
+    private static void grantPortalGun(ServerPlayer player) {
+        if (hasItem(player, ModItems.PORTAL_GUN.get())) {
+            return;
+        }
+        ItemStack gun = new ItemStack(ModItems.PORTAL_GUN.get());
+        if (!player.getInventory().add(gun)) {
+            player.drop(gun, false);
+        }
+        player.getInventory().setChanged();
+        player.containerMenu.broadcastChanges();
+        player.displayClientMessage(Component.translatable("message.witherite.story.portal_gun_given")
+                .withStyle(ChatFormatting.AQUA), false);
+    }
+
+    private static boolean hasLinkedPortalGun(Player player) {
+        Inventory inventory = player.getInventory();
+        for (ItemStack stack : inventory.items) {
+            if (isLinkedPortalGun(stack)) {
+                return true;
+            }
+        }
+        for (ItemStack stack : inventory.offhand) {
+            if (isLinkedPortalGun(stack)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isLinkedPortalGun(ItemStack stack) {
+        return stack.is(ModItems.PORTAL_GUN.get())
+                && stack.getTag() != null
+                && stack.getTag().getBoolean(com.thewitherite.item.PortalGunItem.TAG_HAS_A)
+                && stack.getTag().getBoolean(com.thewitherite.item.PortalGunItem.TAG_HAS_B);
+    }
+
+    public static void unlockLore(MinecraftServer server, WitheriteWorldData data, ServerPlayer player, LoreEntry entry) {
+        if (entry == null || (data.getLoreMask() & entry.bit()) != 0) {
+            return;
+        }
+        data.unlockLore(entry.ordinal());
+        if (player != null && WitheriteConfig.enableLoreCodex() && WitheriteConfig.loreCodexHints()) {
+            player.displayClientMessage(Component.translatable("message.witherite.lore.unlocked",
+                            Component.translatable(entry.titleKey())).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+            player.playNotifySound(SoundEvents.UI_TOAST_IN, SoundSource.MASTER, 0.55F, 1.45F);
+        }
+        if (server != null) {
+            ModNetwork.broadcastStory(server);
+        }
+    }
+
+    /** Story radio: one GLaDOS line per configured interval. */
+    private static void tickRadio(MinecraftServer server, WitheriteWorldData data, ServerPlayer owner) {
+        if (!WitheriteConfig.enableStoryDialogue()) {
+            return;
+        }
+        StoryStage stage = StoryStage.byOrdinal(data.getStoryStage());
+        if (stage == StoryStage.NOT_STARTED || stage == StoryStage.COMPLETED
+                || stage == StoryStage.CUTSCENE || stage == StoryStage.FAREWELL) {
+            return;
+        }
+        java.util.List<String> lines = StoryRadio.lines(stage);
+        if (lines.isEmpty()) {
+            return;
+        }
+        int stageOrdinal = stage.ordinal();
+        int line = data.getRadioStage() == stageOrdinal ? data.getRadioLine() : 0;
+        if (line >= lines.size()) {
+            if (stage == StoryStage.EPILOGUE) {
+                finishEpilogue(server, data, owner);
+            }
+            return;
+        }
+        if (owner != null) {
+            ModNetwork.sendSubtitle(owner, lines.get(line), WitheriteConfig.storyRadioInterval() + 25, 0);
+        }
+        data.setRadioProgress(stageOrdinal, line + 1);
     }
 
     /** Operator command helper: forces the story to the next stage. */
@@ -382,7 +524,7 @@ public final class StoryManager {
         StoryStage next = stage.next();
         data.setStoryCutscene(0);
         data.clearFreeze();
-        data.setStoryStage(next.ordinal());
+        changeStage(server, data, next);
         announceStage(server, next);
         syncGladosCore(server, data);
         ModNetwork.broadcastStory(server);
@@ -404,11 +546,12 @@ public final class StoryManager {
         data.setStoryLab(BlockPos.ZERO);
         data.setStoryGlados(BlockPos.ZERO);
         data.setStoryWheat(BlockPos.ZERO);
+        data.setRadioProgress(-1, 0);
         ModNetwork.broadcastStory(server);
     }
 
     private static void completeCutsceneStage(MinecraftServer server, WitheriteWorldData data, StoryStage stage) {
-        data.setStoryStage(stage.ordinal());
+        changeStage(server, data, stage);
         announceStage(server, stage);
         syncGladosCore(server, data);
         ModNetwork.broadcastStory(server);
@@ -425,6 +568,7 @@ public final class StoryManager {
         return switch (stage) {
             case NOT_STARTED -> null;
             case CUTSCENE -> "message.witherite.story.objective.cutscene";
+            case PORTAL_TRIALS -> "message.witherite.story.objective.portal_trials";
             case ARSENAL -> "message.witherite.story.objective.arsenal";
             case ENTER_DIMENSION -> "message.witherite.story.objective.enter_dimension";
             case DEFEAT_SYMBIONT -> "message.witherite.story.objective.defeat_symbiont";
@@ -432,6 +576,7 @@ public final class StoryManager {
             case SUMMON_REVERSE -> "message.witherite.story.objective.summon_reverse";
             case ACTIVATE_GLADOS -> "message.witherite.story.objective.activate_glados";
             case FAREWELL -> "message.witherite.story.objective.farewell";
+            case EPILOGUE -> "message.witherite.story.objective.epilogue";
             case COMPLETED -> "message.witherite.story.completed";
         };
     }
@@ -578,7 +723,16 @@ public final class StoryManager {
         if (event.getEntity() instanceof ServerPlayer player) {
             MinecraftServer server = player.getServer();
             if (server != null) {
-                syncGladosCore(server, WitheriteWorldData.story(server));
+                WitheriteWorldData data = WitheriteWorldData.story(server);
+                syncGladosCore(server, data);
+                if (WitheriteConfig.enableWorldModes()) {
+                    if (data.getWorldMode() == WorldMode.STORY && !data.isStoryActive()
+                            && WitheriteConfig.autoStartStory()) {
+                        startStory(player, server, data);
+                    } else if (data.getWorldMode() == WorldMode.STUDY && WitheriteConfig.enableStudyMode()) {
+                        StudyManager.onPlayerJoin(server, player);
+                    }
+                }
             }
             ModNetwork.syncAll(player);
         }
@@ -651,15 +805,36 @@ public final class StoryManager {
         }
 
         long gameTime = server.overworld().getGameTime();
+        int radioInterval = Math.max(1, WitheriteConfig.storyRadioInterval());
+        if (gameTime % radioInterval == 0L) {
+            if (data.getStoryOwner() != null && data.getStoryOwner().equals(player.getUUID())) {
+                tickRadio(server, data, player);
+            }
+        }
         if (gameTime % 10L != 0L) {
             return;
         }
 
         StoryStage stage = StoryStage.byOrdinal(data.getStoryStage());
         switch (stage) {
+            case PORTAL_TRIALS -> {
+                if (!hasItem(player, ModItems.PORTAL_GUN.get())) {
+                    grantPortalGun(player);
+                }
+                if (hasLinkedPortalGun(player)) {
+                    completeCutsceneStage(server, data, StoryStage.ARSENAL);
+                    unlockLore(server, data, player, LoreEntry.PORTAL_PHYSICS);
+                    unlockLore(server, data, player, LoreEntry.SHOWER_CURTAINS);
+                    player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.MASTER, 0.6F, 1.3F);
+                    if (!player.isCreative()) {
+                        player.getInventory().add(new ItemStack(ModItems.WITHERITE.get(), 8));
+                    }
+                }
+            }
             case ARSENAL -> {
                 if (hasFullArsenal(player) && data.isGladosSaved()) {
                     completeCutsceneStage(server, data, StoryStage.ENTER_DIMENSION);
+                    unlockLore(server, data, player, LoreEntry.ENRICHMENT_CENTER);
                 }
             }
             case ENTER_DIMENSION -> {
@@ -667,19 +842,41 @@ public final class StoryManager {
                     beginCascade(player, server, data);
                 }
             }
+            case DEFEAT_SYMBIONT -> {
+                if (hasItem(player, ModItems.STAR_OF_WITHERITE.get())
+                        && !bossStillAliveInStory(server)) {
+                    completeCutsceneStage(server, data, StoryStage.CRAFT_REVERSE);
+                    unlockLore(server, data, player, LoreEntry.TURRETS);
+                }
+            }
             case CRAFT_REVERSE -> {
                 if (hasItem(player, ModItems.REVERSE_COMMAND_BLOCK_ITEM.get())) {
                     completeCutsceneStage(server, data, StoryStage.SUMMON_REVERSE);
+                    unlockLore(server, data, player, LoreEntry.OLD_APERTURE);
                 }
             }
             case SUMMON_REVERSE -> {
                 if (anyReverseStorm(server)) {
                     completeCutsceneStage(server, data, StoryStage.ACTIVATE_GLADOS);
+                    unlockLore(server, data, player, LoreEntry.OLD_APERTURE);
                 }
             }
             default -> {
             }
         }
+    }
+
+    /** True while the forced story boss is still alive in any dimension. */
+    private static boolean bossStillAliveInStory(MinecraftServer server) {
+        for (ServerLevel level : server.getAllLevels()) {
+            for (Entity entity : level.getAllEntities()) {
+                if (entity instanceof StormStarSymbiontEntity boss && boss.isAlive()
+                        && boss.getPersistentData().getBoolean(TAG_STORY_BOSS)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     @SubscribeEvent
@@ -724,6 +921,7 @@ public final class StoryManager {
         ServerPlayer owner = ownerPlayer(server, data);
         if (owner != null) {
             owner.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 1.0F, 1.0F);
+            unlockLore(server, data, owner, LoreEntry.TURRETS);
         }
         // Make sure the Star is never lost if the drop could not be placed.
         if (owner != null && !hasItem(owner, ModItems.STAR_OF_WITHERITE.get())) {
@@ -743,7 +941,7 @@ public final class StoryManager {
      * sticky repulsion) to stabilize the cracked GLaDOS core. Creative players
      * do not spend the gels. Returns false when any gel is missing.
      */
-    private static boolean stabilizeGlados(ServerPlayer player, WitheriteWorldData data, BlockPos pos) {
+    private static boolean stabilizeGlados(MinecraftServer server, ServerPlayer player, WitheriteWorldData data, BlockPos pos) {
         Item[] gels = {
                 ModItems.SPEED_GEL_ITEM.get(),
                 ModItems.REPULSION_GEL_ITEM.get(),
@@ -762,6 +960,7 @@ public final class StoryManager {
             }
         }
         data.setGladosSaved(true);
+        unlockLore(server, data, player, LoreEntry.GELS);
         if (player.level() instanceof ServerLevel level) {
             level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.0F, 1.35F);
             level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5D, pos.getY() + 0.85D, pos.getZ() + 0.5D,

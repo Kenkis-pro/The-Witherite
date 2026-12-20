@@ -16,7 +16,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.List;
 
 public final class ModNetwork {
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "2";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             WitheriteMod.id("main"),
@@ -53,6 +53,16 @@ public final class ModNetwork {
                 .decoder(StoryActionMessage::decode)
                 .consumerMainThread(StoryActionMessage::handle)
                 .add();
+        CHANNEL.messageBuilder(SubtitleMessage.class, 5, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SubtitleMessage::encode)
+                .decoder(SubtitleMessage::decode)
+                .consumerMainThread(SubtitleMessage::handle)
+                .add();
+        CHANNEL.messageBuilder(TimeSlowMessage.class, 6, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(TimeSlowMessage::encode)
+                .decoder(TimeSlowMessage::decode)
+                .consumerMainThread(TimeSlowMessage::handle)
+                .add();
     }
 
     /** Sends the current storm positions to every player in the dimension. */
@@ -82,7 +92,9 @@ public final class ModNetwork {
 
     public static StoryStateMessage storyMessage(MinecraftServer server) {
         WitheriteWorldData data = WitheriteWorldData.story(server);
-        return new StoryStateMessage(data.isStoryActive(), data.getStoryStage(), data.getStoryCutscene());
+        return new StoryStateMessage(data.isStoryActive(), data.getStoryStage(), data.getStoryCutscene(),
+                data.getStorySkin(), data.getWorldMode().ordinal(), data.getLoreMask(),
+                data.getStudyProgress(), data.isStudyComplete());
     }
 
     public static ChristmasMessage christmasMessage(MinecraftServer server) {
@@ -113,6 +125,32 @@ public final class ModNetwork {
 
     public static void broadcastChristmas(MinecraftServer server) {
         ChristmasMessage message = christmasMessage(server);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), message);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Subtitles and chrono visuals
+    // ------------------------------------------------------------------
+
+    public static void sendSubtitle(ServerPlayer player, String key, int durationTicks, int kind) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SubtitleMessage(key, durationTicks, kind));
+    }
+
+    public static void broadcastSubtitle(MinecraftServer server, String key, int durationTicks, int kind) {
+        SubtitleMessage message = new SubtitleMessage(key, durationTicks, kind);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), message);
+        }
+    }
+
+    public static void sendTimeSlow(ServerPlayer player, int durationTicks, int radius) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new TimeSlowMessage(durationTicks, radius));
+    }
+
+    public static void broadcastTimeSlow(MinecraftServer server, int durationTicks, int radius) {
+        TimeSlowMessage message = new TimeSlowMessage(durationTicks, radius);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), message);
         }
