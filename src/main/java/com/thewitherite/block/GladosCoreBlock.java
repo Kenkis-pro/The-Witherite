@@ -1,8 +1,10 @@
 package com.thewitherite.block;
 
 import com.thewitherite.story.StoryManager;
+import com.thewitherite.world.WitheriteWorldData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -17,6 +19,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nullable;
@@ -28,23 +31,38 @@ import javax.annotation.Nullable;
  * broken wheat field.
  */
 public class GladosCoreBlock extends HorizontalDirectionalBlock {
+    /** False while GLaDOS sleeps (lying on the dais), true once she wakes up. */
+    public static final BooleanProperty AWAKE = BooleanProperty.create("awake");
+
     public GladosCoreBlock() {
         super(BlockBehaviour.Properties.copy(Blocks.OBSIDIAN)
                 .strength(45.0F, 1200.0F)
                 .sound(SoundType.METAL)
-                .lightLevel(state -> 10));
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+                .noOcclusion()
+                .lightLevel(state -> state.getValue(AWAKE) ? 11 : 3));
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(FACING, Direction.NORTH)
+                .setValue(AWAKE, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, AWAKE);
     }
 
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        boolean awake = false;
+        if (context.getLevel() instanceof ServerLevel serverLevel) {
+            MinecraftServer server = serverLevel.getServer();
+            if (server != null) {
+                awake = StoryManager.isGladosAwake(WitheriteWorldData.story(server));
+            }
+        }
+        return this.defaultBlockState()
+                .setValue(FACING, context.getHorizontalDirection().getOpposite())
+                .setValue(AWAKE, awake);
     }
 
     @Override

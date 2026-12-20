@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "awake=false,facing=north": {
       "model": "witherite:block/glados_core"
     },
-    "facing=east": {
+    "awake=true,facing=north": {
+      "model": "witherite:block/glados_core_awake"
+    },
+    "awake=false,facing=east": {
       "model": "witherite:block/glados_core",
       "y": 90
     },
-    "facing=south": {
+    "awake=true,facing=east": {
+      "model": "witherite:block/glados_core_awake",
+      "y": 90
+    },
+    "awake=false,facing=south": {
       "model": "witherite:block/glados_core",
       "y": 180
     },
-    "facing=west": {
+    "awake=true,facing=south": {
+      "model": "witherite:block/glados_core_awake",
+      "y": 180
+    },
+    "awake=false,facing=west": {
       "model": "witherite:block/glados_core",
+      "y": 270
+    },
+    "awake=true,facing=west": {
+      "model": "witherite:block/glados_core_awake",
       "y": 270
     }
   }

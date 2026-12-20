@@ -37,6 +37,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.Vec3;
@@ -164,11 +165,28 @@ public final class StoryManager {
             ModNetwork.broadcastStory(server);
         }
 
-        if (stage != StoryStage.ACTIVATE_GLADOS) {
-            if (!justStabilized) {
-                player.displayClientMessage(Component.translatable("message.witherite.glados.locked")
-                        .withStyle(ChatFormatting.GRAY), true);
+        if (stage != StoryStage.ACTIVATE_GLADOS && stage != StoryStage.FAREWELL) {
+            // A Reverse Wither Storm can already be out in the world (for example when the
+            // earlier objectives were skipped in creative or released from a soul). Releasing
+            // the storm is the real trigger for GLaDOS waking up, so do not ask for it again.
+            if (anyReverseStorm(server)) {
+                completeCutsceneStage(server, data, StoryStage.ACTIVATE_GLADOS);
+                stage = StoryStage.ACTIVATE_GLADOS;
+            } else {
+                syncGladosCore(server, data);
+                if (!justStabilized) {
+                    player.displayClientMessage(Component.translatable("message.witherite.glados.locked")
+                            .withStyle(ChatFormatting.GRAY), true);
+                }
+                return;
             }
+        }
+
+        if (stage != StoryStage.ACTIVATE_GLADOS) {
+            // The core is already awake and the farewell has been triggered once.
+            syncGladosCore(server, data);
+            player.displayClientMessage(Component.translatable("message.witherite.glados.free")
+                    .withStyle(ChatFormatting.GOLD), true);
             return;
         }
 
@@ -196,7 +214,50 @@ public final class StoryManager {
                 80, 1.4D, 1.2D, 1.4D, 0.15D);
         overworld.sendParticles(ParticleTypes.END_ROD, wx, wy + 1.5D, wz - 2.0D,
                 50, 1.8D, 1.6D, 1.8D, 0.05D);
+        syncGladosCore(server, data);
         ModNetwork.broadcastStory(server);
+    }
+
+    /** Called by {@link EnhancedStorms} whenever a Reverse Wither Storm appears in a level. */
+    public static void onReverseStormReleased(ServerLevel level) {
+        MinecraftServer server = level.getServer();
+        if (server == null) {
+            return;
+        }
+        WitheriteWorldData data = WitheriteWorldData.story(server);
+        if (!data.isStoryActive()) {
+            return;
+        }
+        StoryStage stage = StoryStage.byOrdinal(data.getStoryStage());
+        if (stage.ordinal() > StoryStage.CUTSCENE.ordinal()
+                && stage.ordinal() < StoryStage.ACTIVATE_GLADOS.ordinal()) {
+            completeCutsceneStage(server, data, StoryStage.ACTIVATE_GLADOS);
+        }
+    }
+
+    /** True when the story has progressed far enough for GLaDOS to be awake. */
+    public static boolean isGladosAwake(WitheriteWorldData data) {
+        if (!data.isStoryActive() || !data.isGladosSaved()) {
+            return false;
+        }
+        return StoryStage.byOrdinal(data.getStoryStage()).ordinal() >= StoryStage.ACTIVATE_GLADOS.ordinal();
+    }
+
+    /** Keeps the placed GLaDOS core block in its sleeping or awake visual state. */
+    private static void syncGladosCore(MinecraftServer server, WitheriteWorldData data) {
+        BlockPos pos = data.getStoryGlados();
+        if (pos.equals(BlockPos.ZERO)) {
+            return;
+        }
+        ServerLevel overworld = server.overworld();
+        BlockState state = overworld.getBlockState(pos);
+        if (!(state.getBlock() instanceof GladosCoreBlock)) {
+            return;
+        }
+        boolean awake = isGladosAwake(data);
+        if (state.getValue(GladosCoreBlock.AWAKE) != awake) {
+            overworld.setBlock(pos, state.setValue(GladosCoreBlock.AWAKE, awake), Block.UPDATE_ALL);
+        }
     }
 
     // ------------------------------------------------------------------
@@ -262,6 +323,7 @@ public final class StoryManager {
         level.playSound(null, aperture, SoundEvents.BEACON_ACTIVATE, SoundSource.MASTER, 1.0F, 0.7F);
         level.sendParticles(ParticleTypes.PORTAL, x, y + 1.0D, z, 60, 1.2D, 1.0D, 1.2D, 0.05D);
         broadcast(server, "message.witherite.story.started", ChatFormatting.LIGHT_PURPLE);
+        syncGladosCore(server, data);
         ModNetwork.broadcastStory(server);
     }
 
@@ -304,6 +366,7 @@ public final class StoryManager {
                     wheat.getZ() + 0.5D, 120, 6.0D, 1.5D, 6.0D, 0.1D);
             overworld.playSound(null, wheat, SoundEvents.BELL_RESONATE, SoundSource.MASTER, 1.2F, 1.0F);
         }
+        syncGladosCore(server, data);
         ModNetwork.broadcastStory(server);
     }
 
@@ -321,6 +384,7 @@ public final class StoryManager {
         data.clearFreeze();
         data.setStoryStage(next.ordinal());
         announceStage(server, next);
+        syncGladosCore(server, data);
         ModNetwork.broadcastStory(server);
     }
 
@@ -334,6 +398,7 @@ public final class StoryManager {
         data.setStoryStartTime(0L);
         data.setStoryBuilt(false);
         data.setGladosSaved(false);
+        syncGladosCore(server, data);
         data.setStoryOrigin(BlockPos.ZERO);
         data.setStoryAperture(BlockPos.ZERO);
         data.setStoryLab(BlockPos.ZERO);
@@ -345,6 +410,7 @@ public final class StoryManager {
     private static void completeCutsceneStage(MinecraftServer server, WitheriteWorldData data, StoryStage stage) {
         data.setStoryStage(stage.ordinal());
         announceStage(server, stage);
+        syncGladosCore(server, data);
         ModNetwork.broadcastStory(server);
     }
 
@@ -510,6 +576,10 @@ public final class StoryManager {
     @SubscribeEvent
     public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            MinecraftServer server = player.getServer();
+            if (server != null) {
+                syncGladosCore(server, WitheriteWorldData.story(server));
+            }
             ModNetwork.syncAll(player);
         }
     }

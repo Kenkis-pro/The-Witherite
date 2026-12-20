@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.3.1 Fix — GLaDOS visuals, music update and story logic fix
+
+### GLaDOS Core visual states (new)
+- **Sleeping** — the GLaDOS core now lies flat on the dais in the ruined Vought lab: cracked eye, dark lens, cables pooled on the floor, body pressed against the blackstone base.
+- **Awake** — once the Reverse Wither Storm has been released (or `anyReverseStorm()` is true), the core lifts and tilts, suspended on chains and thick cables from the broken ceiling, with a glowing yellow eye — matching the Aperture ruin reference art.
+- The block uses a new Boolean property `awake`; both states have full facing variants. No resource pack required — all models and textures are in the mod.
+
+### Music (updated)
+- All three Story Mode tracks (`witherite_story`, `witherite_story_menu`, `witherite_you_are_free`) replaced with final versions:
+  - `witherite_story` (84 s) — expanded electronic arrangement, denser, 120 BPM.
+  - `witherite_story_menu` (72 s) — tighter lab-jingle feel, 120 BPM.
+  - `witherite_you_are_free` (80 s) — instrumental version (minus), no SAPI vocal, same arrangement.
+
+### Story logic fix
+- Fixed the core saying "GLaDOS is still asleep" even after many Reverse Wither Storms were released.
+- The trigger `SUMMON_REVERSE → ACTIVATE_GLADOS` now fires **immediately** when any live Reverse Wither Storm exists in any dimension (via `EnhancedStorms.onReverseStormReleased()`), not only on the owner's 10-tick tick.
+- The GLaDOS core block's visual state (`awake=true/false`) is now synced to the story stage automatically on join, respawn, dimension change, stage advance, restart and when a Reverse Storm appears.
+
 ## 1.3.1 — Story Mode, four gels, Christmas mode and three new original tracks
 
 ### Story Mode

@@ -37,19 +37,19 @@ Original music
 All six music tracks shipped with this addon were composed specifically
 for The Witherite by MrKenkis and Kenkis AI:
 
-  - witherite_dimension   (existing ambient theme, 90 s)
-  - witherite_storm       (existing storm theme, 80 s)
-  - witherite_storm_star  (existing boss theme, 80 s)
-  - witherite_story       (Story Mode theme, 84 s)
-  - witherite_story_menu  (Story Mode menu and cascade theme, 72 s)
-  - witherite_you_are_free (farewell song, 80 s)
+  - witherite_dimension      (ambient theme, 90 s)
+  - witherite_storm          (storm theme, 80 s)
+  - witherite_storm_star     (boss theme, 80 s)
+  - witherite_story          (Story Mode theme, 84 s, electronic)
+  - witherite_story_menu     (Story Mode menu and cascade theme, 72 s, electronic)
+  - witherite_you_are_free   (farewell song, 80 s, instrumental)
 
 They are original works. No Portal 2 music, "Science is Fun" or
 "Want You Gone" audio is copied, remixed, sampled or redistributed, and
 no lyrics from "Want You Gone" are reproduced. The English lyrics of
 "witherite_you_are_free" are original and were written for this mod; its
 vocals were synthesized with the Windows SAPI voice "Microsoft Zira
-Desktop".
+Desktop" in the 1.3.0 release; 1.3.1 ships the instrumental version.
 
 Story Mode and Portal references
 --------------------------------

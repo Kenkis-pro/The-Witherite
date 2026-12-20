@@ -4,6 +4,7 @@ import com.thewitherite.entity.StormStarSymbiontEntity;
 import com.thewitherite.item.SoulItem;
 import com.thewitherite.mixin.WitherStormSegmentEntityAccessor;
 import com.thewitherite.registry.ModBlocks;
+import com.thewitherite.story.StoryManager;
 import com.thewitherite.world.WitheriteDifficulty;
 import com.thewitherite.world.WitheriteWorldData;
 import net.minecraft.ChatFormatting;
@@ -201,6 +202,9 @@ public final class EnhancedStorms {
         if (storm.areOtherHeadsDisabled()) {
             storm.setOtherHeadsDisabled(false);
         }
+        if (reverse && storm.level() instanceof ServerLevel level) {
+            StoryManager.onReverseStormReleased(level);
+        }
     }
 
     /**
@@ -389,6 +393,9 @@ public final class EnhancedStorms {
         }
         if (isEnhanced(storm)) {
             ensurePresentation(storm);
+            if (isReverse(storm) && event.getLevel() instanceof ServerLevel level) {
+                StoryManager.onReverseStormReleased(level);
+            }
             return;
         }
         // Fallback for storms that were summoned through CWSM while witherite was
