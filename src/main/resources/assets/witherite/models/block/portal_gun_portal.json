@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/block",
-  "ambientocclusion": false,
-  "textures": { "particle": "witherite:block/portal_gun_portal", "all": "witherite:block/portal_gun_portal" },
-  "elements": [
-    { "from": [0, 0, 0], "to": [16, 16, 1], "faces": { "north": { "texture": "#all" }, "south": { "texture": "#all" } } }
-  ]
-}

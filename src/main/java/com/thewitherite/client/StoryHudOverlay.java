@@ -42,13 +42,15 @@ public final class StoryHudOverlay {
         int x = Math.round(8 / scale);
         int y = Math.round(8 / scale);
         int lineHeight = 10;
-        int boxWidth = 208;
-        int boxHeight = 18 + lines.size() * lineHeight + 4;
+        int boxWidth = Math.min(208, Math.max(144, width / 3));
+        int boxHeight = Math.min(58, 18 + lines.size() * lineHeight + 4);
         graphics.fill(x, y, x + boxWidth, y + boxHeight, 0x8C120A20);
         graphics.fill(x, y, x + 2, y + boxHeight, 0xFFB48CE0);
         graphics.drawString(font, header, x + 8, y + 5, 0xFFE7D8FF, true);
         int ty = y + 17;
-        for (FormattedCharSequence line : lines) {
+        int visible = Math.max(0, (boxHeight - 18) / lineHeight);
+        for (int i = 0; i < Math.min(lines.size(), visible); i++) {
+            FormattedCharSequence line = lines.get(i);
             graphics.drawString(font, line, x + 8, ty, 0xFFEDE6FF, true);
             ty += lineHeight;
         }
@@ -59,7 +61,6 @@ public final class StoryHudOverlay {
         return switch (stage) {
             case NOT_STARTED -> "hud.witherite.story.header";
             case CUTSCENE -> "message.witherite.story.objective.cutscene";
-            case PORTAL_TRIALS -> "message.witherite.story.objective.portal_trials";
             case ARSENAL -> "message.witherite.story.objective.arsenal";
             case ENTER_DIMENSION -> "message.witherite.story.objective.enter_dimension";
             case DEFEAT_SYMBIONT -> "message.witherite.story.objective.defeat_symbiont";

@@ -4,7 +4,6 @@ import com.thewitherite.config.WitheriteConfig;
 import com.thewitherite.event.CommonEvents;
 import com.thewitherite.event.StormEvents;
 import com.thewitherite.network.ModNetwork;
-import com.thewitherite.registry.ModBlockEntities;
 import com.thewitherite.registry.ModBlocks;
 import com.thewitherite.registry.ModCreativeTabs;
 import com.thewitherite.registry.ModEntities;
@@ -31,7 +30,6 @@ public class WitheriteMod {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         ModBlocks.BLOCKS.register(modBus);
-        ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         ModFeatures.FEATURES.register(modBus);

@@ -1,5 +1,7 @@
 package com.thewitherite.world;
 
+import com.thewitherite.story.LoreEntry;
+import com.thewitherite.story.StoryStage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
@@ -457,16 +459,28 @@ public final class WitheriteWorldData extends SavedData {
         data.storyActive = tag.getBoolean("StoryActive");
         data.storyStage = tag.getInt("StoryStage");
         data.storyCutscene = tag.getInt("StoryCutscene");
+        int version = tag.getInt("DataVersion");
         if (tag.contains("StoryActive") || tag.contains("StoryStage")) {
-            int version = tag.getInt("DataVersion");
             if (version < 2) {
-                data.storyStage = com.thewitherite.story.StoryStage.byLegacyOrdinal(data.storyStage).ordinal();
+                data.storyStage = StoryStage.byLegacyOrdinal(data.storyStage).ordinal();
+            } else if (version < 3) {
+                data.storyStage = StoryStage.byVersion2Ordinal(data.storyStage).ordinal();
             }
         }
         data.storySkin = tag.getInt("StorySkin");
         data.loreMask = tag.getInt("LoreMask");
         data.radioStage = tag.contains("RadioStage") ? tag.getInt("RadioStage") : -1;
         data.radioLine = tag.getInt("RadioLine");
+        if (version < 3) {
+            data.loreMask = LoreEntry.migrateLegacyMask(data.loreMask);
+            if (data.radioStage >= 0) {
+                if (version < 2) {
+                    data.radioStage = StoryStage.byLegacyOrdinal(data.radioStage).ordinal();
+                } else {
+                    data.radioStage = StoryStage.byVersion2Ordinal(data.radioStage).ordinal();
+                }
+            }
+        }
         if (tag.hasUUID("StoryOwner")) {
             data.storyOwner = tag.getUUID("StoryOwner");
         }
@@ -514,7 +528,7 @@ public final class WitheriteWorldData extends SavedData {
         tag.putLong("HardStart", this.hardStartTime);
         tag.putString("ChristmasMode", this.christmasMode.id());
         tag.putString("WorldMode", this.worldMode.id());
-        tag.putInt("DataVersion", 2);
+        tag.putInt("DataVersion", 3);
 
         tag.putBoolean("StoryActive", this.storyActive);
         tag.putInt("StoryStage", this.storyStage);

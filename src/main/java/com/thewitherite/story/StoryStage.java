@@ -3,17 +3,16 @@ package com.thewitherite.story;
 /**
  * The stages of Story Mode, persisted by ordinal in {@link com.thewitherite.world.WitheriteWorldData}.
  *
- * <p>Version 2 of the story (the 1.4 update) inserts {@link #PORTAL_TRIALS}
- * after the opening and {@link #EPILOGUE} before completion. Old saves that
- * stored only the original ordinals are converted by {@link #byLegacyOrdinal(int)}.</p>
+ * <p>Data version 3 removed the old portal-device test stage. Saves written
+ * before that version are converted either from the original 10-stage story
+ * format with {@link #byLegacyOrdinal(int)} or from the 12-stage format with
+ * {@link #byVersion2Ordinal(int)}.</p>
  */
 public enum StoryStage {
     /** Story mode has not been started in this world. */
     NOT_STARTED,
     /** Non-interactive opening cutscene in the Aperture Science chamber. */
     CUTSCENE,
-    /** Take the Handheld Portal Device and link both portals to prove the test. */
-    PORTAL_TRIALS,
     /** Stabilize GLaDOS in the deep lab with the four gels, then build the full arsenal. */
     ARSENAL,
     /** Travel to the Witherite Dimension; arriving starts the cascade resonance scene. */
@@ -42,8 +41,8 @@ public enum StoryStage {
     }
 
     /**
-     * Maps the original 10-stage story save format (without PORTAL_TRIALS and
-     * EPILOGUE) onto the current stages.
+     * Maps the original 10-stage story save format (without the portal test,
+     * FAREWELL and EPILOGUE) onto the current stages.
      */
     public static StoryStage byLegacyOrdinal(int ordinal) {
         return switch (ordinal) {
@@ -58,6 +57,27 @@ public enum StoryStage {
             case 8 -> FAREWELL;
             case 9 -> COMPLETED;
             default -> COMPLETED;
+        };
+    }
+
+    /**
+     * Maps DataVersion 2 story ordinals (the 12-stage format with the removed
+     * portal test stage) onto the current stages.
+     */
+    public static StoryStage byVersion2Ordinal(int ordinal) {
+        return switch (ordinal) {
+            case 0 -> NOT_STARTED;
+            case 1 -> CUTSCENE;
+            case 2, 3 -> ARSENAL;
+            case 4 -> ENTER_DIMENSION;
+            case 5 -> DEFEAT_SYMBIONT;
+            case 6 -> CRAFT_REVERSE;
+            case 7 -> SUMMON_REVERSE;
+            case 8 -> ACTIVATE_GLADOS;
+            case 9 -> FAREWELL;
+            case 10 -> EPILOGUE;
+            case 11 -> COMPLETED;
+            default -> NOT_STARTED;
         };
     }
 

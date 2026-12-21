@@ -3,7 +3,6 @@ package com.thewitherite.registry;
 import com.thewitherite.WitheriteMod;
 import com.thewitherite.block.GelBlock;
 import com.thewitherite.block.GladosCoreBlock;
-import com.thewitherite.block.PortalGunPortalBlock;
 import com.thewitherite.block.RubbleDoorBlock;
 import com.thewitherite.block.ReverseCommandBlock;
 import com.thewitherite.block.StormForgeBlock;
@@ -79,7 +78,7 @@ public final class ModBlocks {
             () -> new GladosCoreBlock());
 
     // ------------------------------------------------------------------
-    // Aperture facility blocks and the Portal Device portals
+    // Aperture facility blocks
     // ------------------------------------------------------------------
     public static final RegistryObject<Block> APERTURE_PANEL = BLOCKS.register("aperture_panel",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
@@ -114,9 +113,6 @@ public final class ModBlocks {
                     .strength(10.0F, 1200.0F)
                     .lightLevel(state -> 9)
                     .sound(SoundType.GLASS)));
-
-    public static final RegistryObject<Block> PORTAL_GUN_PORTAL = BLOCKS.register("portal_gun_portal",
-            () -> new PortalGunPortalBlock());
 
     private ModBlocks() {
     }

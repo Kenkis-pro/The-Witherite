@@ -63,6 +63,16 @@ public final class ClientSubtitles {
                         Component.translatable(key).withStyle(style -> style.withColor(0xFFB48CE0)), false);
             }
         }
+        if (current != null && current.key.equals(key)) {
+            current.ticks = Math.max(current.ticks, Math.max(20, durationTicks));
+            return;
+        }
+        for (Line queued : QUEUE) {
+            if (queued.key.equals(key)) {
+                queued.ticks = Math.max(queued.ticks, Math.max(20, durationTicks));
+                return;
+            }
+        }
         if (current == null) {
             current = line;
         } else if (QUEUE.size() < 8) {
@@ -104,7 +114,8 @@ public final class ClientSubtitles {
         Component text = Component.translatable(current.key);
         Font font = minecraft.font;
         int maxWidth = (int) (Math.min(360, width - 40) / scale);
-        List<FormattedCharSequence> lines = font.split(text, maxWidth);
+        List<FormattedCharSequence> allLines = font.split(text, maxWidth);
+        List<FormattedCharSequence> lines = allLines.size() > 3 ? allLines.subList(0, 3) : allLines;
         int lineHeight = 10;
         int boxWidth = 0;
         for (FormattedCharSequence line : lines) {

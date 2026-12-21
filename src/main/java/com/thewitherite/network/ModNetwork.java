@@ -16,7 +16,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.List;
 
 public final class ModNetwork {
-    private static final String PROTOCOL_VERSION = "2";
+    private static final String PROTOCOL_VERSION = "3";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             WitheriteMod.id("main"),
@@ -57,11 +57,6 @@ public final class ModNetwork {
                 .encoder(SubtitleMessage::encode)
                 .decoder(SubtitleMessage::decode)
                 .consumerMainThread(SubtitleMessage::handle)
-                .add();
-        CHANNEL.messageBuilder(TimeSlowMessage.class, 6, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(TimeSlowMessage::encode)
-                .decoder(TimeSlowMessage::decode)
-                .consumerMainThread(TimeSlowMessage::handle)
                 .add();
     }
 
@@ -131,7 +126,7 @@ public final class ModNetwork {
     }
 
     // ------------------------------------------------------------------
-    // Subtitles and chrono visuals
+    // Subtitles
     // ------------------------------------------------------------------
 
     public static void sendSubtitle(ServerPlayer player, String key, int durationTicks, int kind) {
@@ -140,17 +135,6 @@ public final class ModNetwork {
 
     public static void broadcastSubtitle(MinecraftServer server, String key, int durationTicks, int kind) {
         SubtitleMessage message = new SubtitleMessage(key, durationTicks, kind);
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), message);
-        }
-    }
-
-    public static void sendTimeSlow(ServerPlayer player, int durationTicks, int radius) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new TimeSlowMessage(durationTicks, radius));
-    }
-
-    public static void broadcastTimeSlow(MinecraftServer server, int durationTicks, int radius) {
-        TimeSlowMessage message = new TimeSlowMessage(durationTicks, radius);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), message);
         }

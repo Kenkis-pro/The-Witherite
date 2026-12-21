@@ -26,6 +26,5 @@ public final class ClientEvents {
     public static void registerOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "story_objective", StoryHudOverlay::render);
         event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "story_subtitles", ClientSubtitles::render);
-        event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "chrono_slow", ClientTimeSlow::render);
     }
 }

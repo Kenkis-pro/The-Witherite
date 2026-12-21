@@ -50,16 +50,13 @@ public final class StoryBuilder {
         // removed from the laboratory instead of being another nearby room.
         BlockPos lab = aperture.offset(1280, 0, 0);
         BlockPos glados = lab.offset(5, 0, 0);
-        BlockPos wheat = aperture.offset(-1280, 0, 0);
+        BlockPos wheat = aperture.offset(-36, 0, 0);
 
         clear(level, aperture.offset(-9, -2, -8), aperture.offset(9, 9, 8));
         buildAperture(level, aperture);
 
         clear(level, lab.offset(-9, -2, -8), lab.offset(9, 9, 8));
         buildLab(level, lab, glados);
-
-        clear(level, wheat.offset(-10, -2, -9), wheat.offset(10, 9, 9));
-        buildWheatField(level, wheat);
 
         buildCorridor(level, aperture.offset(8, 0, 0), lab.offset(-8, 0, 0));
         buildFacilityBranches(level, aperture, lab);

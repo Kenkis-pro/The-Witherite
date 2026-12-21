@@ -9,7 +9,6 @@ public enum LoreEntry {
     APERTURE_1947("aperture_1947"),
     SHOWER_CURTAINS("shower_curtains"),
     GELS("gels"),
-    HANDHELD_PORTAL_DEVICE("handheld_portal_device"),
     CAVE_JOHNSON("cave_johnson"),
     CAROLINE("caroline"),
     GLADOS("glados"),
@@ -17,7 +16,6 @@ public enum LoreEntry {
     TURRETS("turrets"),
     COMPANION_CUBE("companion_cube"),
     WHEAT_FIELD("wheat_field"),
-    PORTAL_PHYSICS("portal_physics"),
     POTATOS("potatos"),
     OLD_APERTURE("old_aperture");
 
@@ -49,5 +47,33 @@ public enum LoreEntry {
             return APERTURE_1947;
         }
         return values[ordinal];
+    }
+
+    /**
+     * Maps a lore bitmask written before DataVersion 3. Old bits 3 and 11
+     * belonged to the removed portal-device entries and are dropped.
+     */
+    public static int migrateLegacyMask(int mask) {
+        int migrated = 0;
+        int[][] mapping = {
+                {0, APERTURE_1947.ordinal()},
+                {1, SHOWER_CURTAINS.ordinal()},
+                {2, GELS.ordinal()},
+                {4, CAVE_JOHNSON.ordinal()},
+                {5, CAROLINE.ordinal()},
+                {6, GLADOS.ordinal()},
+                {7, ENRICHMENT_CENTER.ordinal()},
+                {8, TURRETS.ordinal()},
+                {9, COMPANION_CUBE.ordinal()},
+                {10, WHEAT_FIELD.ordinal()},
+                {12, POTATOS.ordinal()},
+                {13, OLD_APERTURE.ordinal()}
+        };
+        for (int[] pair : mapping) {
+            if ((mask & (1 << pair[0])) != 0) {
+                migrated |= 1 << pair[1];
+            }
+        }
+        return migrated;
     }
 }

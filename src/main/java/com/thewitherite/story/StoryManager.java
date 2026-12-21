@@ -320,7 +320,7 @@ public final class StoryManager {
         } else {
             BlockPos origin = player.blockPosition();
             layout = StoryBuilder.build(level, origin);
-        data.setStoryBuilt(true);
+            data.setStoryBuilt(true);
             data.setStoryOrigin(origin);
             data.setStoryAperture(layout.aperture());
             data.setStoryLab(layout.lab());
@@ -374,10 +374,8 @@ public final class StoryManager {
         data.clearFreeze();
 
         if (id == CUTSCENE_OPENING) {
-            changeStage(server, data, StoryStage.PORTAL_TRIALS);
-            grantPortalGun(player);
-            broadcast(server, "message.witherite.story.objective.portal_trials", ChatFormatting.AQUA);
-            unlockLore(server, data, player, LoreEntry.HANDHELD_PORTAL_DEVICE);
+            completeCutsceneStage(server, data, StoryStage.ARSENAL);
+            unlockLore(server, data, player, LoreEntry.SHOWER_CURTAINS);
         } else if (id == CUTSCENE_CASCADE) {
             changeStage(server, data, StoryStage.DEFEAT_SYMBIONT);
             ServerLevel dim = WitheriteDimension.level(server);
@@ -432,43 +430,6 @@ public final class StoryManager {
         }
     }
 
-    /** Gives the story owner a portal gun (once): the first test of Story Mode. */
-    private static void grantPortalGun(ServerPlayer player) {
-        if (hasItem(player, ModItems.PORTAL_GUN.get())) {
-            return;
-        }
-        ItemStack gun = new ItemStack(ModItems.PORTAL_GUN.get());
-        if (!player.getInventory().add(gun)) {
-            player.drop(gun, false);
-        }
-        player.getInventory().setChanged();
-        player.containerMenu.broadcastChanges();
-        player.displayClientMessage(Component.translatable("message.witherite.story.portal_gun_given")
-                .withStyle(ChatFormatting.AQUA), false);
-    }
-
-    private static boolean hasLinkedPortalGun(Player player) {
-        Inventory inventory = player.getInventory();
-        for (ItemStack stack : inventory.items) {
-            if (isLinkedPortalGun(stack)) {
-                return true;
-            }
-        }
-        for (ItemStack stack : inventory.offhand) {
-            if (isLinkedPortalGun(stack)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean isLinkedPortalGun(ItemStack stack) {
-        return stack.is(ModItems.PORTAL_GUN.get())
-                && stack.getTag() != null
-                && stack.getTag().getBoolean(com.thewitherite.item.PortalGunItem.TAG_HAS_A)
-                && stack.getTag().getBoolean(com.thewitherite.item.PortalGunItem.TAG_HAS_B);
-    }
-
     public static void unlockLore(MinecraftServer server, WitheriteWorldData data, ServerPlayer player, LoreEntry entry) {
         if (entry == null || (data.getLoreMask() & entry.bit()) != 0) {
             return;
@@ -479,8 +440,10 @@ public final class StoryManager {
                             Component.translatable(entry.titleKey())).withStyle(ChatFormatting.LIGHT_PURPLE), false);
             player.playNotifySound(SoundEvents.UI_TOAST_IN, SoundSource.MASTER, 0.55F, 1.45F);
         }
-        if (server != null) {
-            ModNetwork.broadcastStory(server);
+        if (server != null && player != null) {
+            // Lore belongs to the story owner; do not spam every connected
+            // player with another survivor's archive notification.
+            ModNetwork.sendStory(player);
         }
     }
 
@@ -568,7 +531,6 @@ public final class StoryManager {
         return switch (stage) {
             case NOT_STARTED -> null;
             case CUTSCENE -> "message.witherite.story.objective.cutscene";
-            case PORTAL_TRIALS -> "message.witherite.story.objective.portal_trials";
             case ARSENAL -> "message.witherite.story.objective.arsenal";
             case ENTER_DIMENSION -> "message.witherite.story.objective.enter_dimension";
             case DEFEAT_SYMBIONT -> "message.witherite.story.objective.defeat_symbiont";
@@ -817,20 +779,6 @@ public final class StoryManager {
 
         StoryStage stage = StoryStage.byOrdinal(data.getStoryStage());
         switch (stage) {
-            case PORTAL_TRIALS -> {
-                if (!hasItem(player, ModItems.PORTAL_GUN.get())) {
-                    grantPortalGun(player);
-                }
-                if (hasLinkedPortalGun(player)) {
-                    completeCutsceneStage(server, data, StoryStage.ARSENAL);
-                    unlockLore(server, data, player, LoreEntry.PORTAL_PHYSICS);
-                    unlockLore(server, data, player, LoreEntry.SHOWER_CURTAINS);
-                    player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.MASTER, 0.6F, 1.3F);
-                    if (!player.isCreative()) {
-                        player.getInventory().add(new ItemStack(ModItems.WITHERITE.get(), 8));
-                    }
-                }
-            }
             case ARSENAL -> {
                 if (hasFullArsenal(player) && data.isGladosSaved()) {
                     completeCutsceneStage(server, data, StoryStage.ENTER_DIMENSION);

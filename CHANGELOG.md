@@ -1,6 +1,28 @@
 # Changelog
 
-## 1.3.1 Fix — GLaDOS visuals, music update and story logic fix
+## 1.3.1 Fix — final Story skins, portal-device removal, GLaDOS visuals and music update
+
+### Final Story Mode skins (updated)
+- All four selectable Story Mode player skins (`chell`, `glados`, `caroline`, `cave_johnson`) now use the final supplied 64×64 RGBA textures, replacing the provisional 64×32/pixel-art placeholders.
+- Verified as 64×64 PNGs inside `thewitherite-1.3.1.jar`.
+
+### Handheld Portal Device removed
+- Removed the Handheld Portal Device, its portal block, block entity, manager, network channel, chrono/time-slow HUD overlay, creative-tab entry, recipe, models, textures, blockstate, config options, permissions and Story Mode trial stage.
+- Story Mode now goes straight from the opening cutscene to the arsenal stage and unlocks **Shower Curtains**; the Study Mode Test Chamber 02 exhibit now gives 8 Witherite, 8 Witherite Speed Gel and 8 Witherite Sticky Repulsion Gel instead.
+- Removed the two related archive entries and their subtitles/messages; the network protocol version is now `3`.
+- Save data version is now `3`: older saves are migrated from both the original 10-stage story format and the version-2 format, including story stage, radio stage and archive unlock mask. Removed archive bits are dropped.
+- The Witherite Dimension portal is unchanged.
+
+### Settings and localization cleanup
+- Removed all portal-device, chrono-field and gel-modifier options from the config and config screen.
+- Added the 26 missing English/Russian option names and tooltips; both language files now have **442 keys** with full parity.
+- Rewrote the opening cutscene's final slide so it no longer refers to a missing weapon, and renamed the Study Mode Test Chamber 02 objective.
+
+### Additional fixes
+- Restored the six missing blockstates for the Aperture panels, glass, GLaDOS ring, cable and monitor.
+- Archive unlock notifications now go only to the story owner instead of being broadcast to every player, and duplicate subtitles are merged/capped.
+- Story HUD box now fits narrower screens and caps visible lines; the Study Mode objective text was updated to match.
+- Fixed the duplicate wheat-field placement check in Story Mode.
 
 ### GLaDOS Core visual states (new)
 - **Sleeping** — the GLaDOS core now lies flat on the dais in the ruined Vought lab: cracked eye, dark lens, cables pooled on the floor, body pressed against the blackstone base.
@@ -63,8 +85,9 @@
 - Story state, the `GladosSaved` flag and Christmas mode are persisted in `WitheriteWorldData` and synced to clients on join, respawn, dimension change and every change.
 - Network protocol adds story state (id 2), Christmas state (id 3) and story actions (id 4).
 - `/witherite christmas` is no longer usable by non-operators to toggle the mode; explicit `status` is public.
-- 269 language keys in both `en_us.json` and `ru_ru.json` (full parity).
+- 442 language keys in both `en_us.json` and `ru_ru.json` (full parity).
 - Verified on a Forge 47.4.28 dedicated server with a temporary test harness: 75/75 story/GLaDOS/portal checks, block/loot/drop/command smoke tests (0 errors) and moving-mob tests for all four gels including the sticky tether delay. Resource, audio and jar checks pass (0 errors, 0 warnings). Client-only visuals are listed in the manual checklist in `TESTING.md`.
+- **Follow-up build (final skins and portal-device removal):** `gradlew build --offline` succeeds and produces `thewitherite-1.3.1.jar`; static jar checks confirm the removed classes/assets/translation keys are absent, the four skins are 64×64 RGBA and all 18 registered blocks have blockstates. In-game runtime verification of this follow-up is still listed in `TESTING.md`.
 
 ## 1.3.0 — souls, reverse commands and the storm star rework
 

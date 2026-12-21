@@ -9,10 +9,6 @@ import java.util.Map;
  */
 public final class StoryRadio {
     private static final Map<StoryStage, List<String>> LINES = Map.ofEntries(
-            Map.entry(StoryStage.PORTAL_TRIALS, List.of(
-                    "subtitle.witherite.radio.portal_trials.0",
-                    "subtitle.witherite.radio.portal_trials.1",
-                    "subtitle.witherite.radio.portal_trials.2")),
             Map.entry(StoryStage.ARSENAL, List.of(
                     "subtitle.witherite.radio.arsenal.0",
                     "subtitle.witherite.radio.arsenal.1",

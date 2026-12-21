@@ -111,7 +111,7 @@ public final class StudyBuilder {
                 {"1975 - TEST CHAMBERS", "The Enrichment Center", "promises a safe", "testing environment."},
                 {"GLaDOS CORE", "She is awake.", "She is watching.", "Say hello."},
                 {"ENRICHMENT CENTER", "Test Chamber 01", "Aperture Panel", "White surfaces only."},
-                {"HANDHELD PORTAL", "DEVICE", "Now you are thinking", "with portals."},
+                {"TEST CHAMBER 02", "Gels are optional.", "Survival is not.", "Good luck."},
                 {"ABANDONED WING", "Aperture Science", "We are done here.", "Thank you."}
         };
 
@@ -244,7 +244,7 @@ public final class StudyBuilder {
                 BlockPos chestPos = new BlockPos(x0 + 5, y, z + 3);
                 set(level, chestPos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
                 if (level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
-                    chest.setItem(0, new ItemStack(ModItems.PORTAL_GUN.get()));
+                    chest.setItem(0, new ItemStack(ModItems.WITHERITE.get(), 8));
                     chest.setItem(1, new ItemStack(ModItems.WITHERITE_SPEED_GEL_ITEM.get(), 8));
                     chest.setItem(2, new ItemStack(ModItems.WITHERITE_REPULSION_GEL_ITEM.get(), 8));
                 }

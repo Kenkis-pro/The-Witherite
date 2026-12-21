@@ -88,10 +88,6 @@ public final class ModItems {
                     new Item.Properties().rarity(Rarity.EPIC).fireResistant(),
                     "tooltip.witherite.glados_core", "tooltip.witherite.glados_core.hint"));
 
-    public static final RegistryObject<Item> PORTAL_GUN = ITEMS.register("portal_gun",
-            () -> new com.thewitherite.item.PortalGunItem(new Item.Properties().rarity(Rarity.EPIC)
-                    .fireResistant().stacksTo(1)));
-
     // ------------------------------------------------------------------
     // Aperture facility decorative blocks
     // ------------------------------------------------------------------

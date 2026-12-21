@@ -156,15 +156,15 @@ public final class StudyManager {
                     target.getZ() + 0.5D, 12, 0.5D, 0.4D, 0.5D, 0.1D);
             int next = progress + 1;
             data.setStudyProgress(next);
-            if (progress == 4) {
+            if (progress == 1) {
+                StoryManager.unlockLore(server, data, player, LoreEntry.SHOWER_CURTAINS);
+            } else if (progress == 4) {
                 StoryManager.unlockLore(server, data, player, LoreEntry.CAVE_JOHNSON);
             } else if (progress == 8) {
                 StoryManager.unlockLore(server, data, player, LoreEntry.ENRICHMENT_CENTER);
             } else if (progress == 9) {
                 StoryManager.unlockLore(server, data, player, LoreEntry.CAROLINE);
                 StoryManager.unlockLore(server, data, player, LoreEntry.GLADOS);
-            } else if (progress == 11) {
-                StoryManager.unlockLore(server, data, player, LoreEntry.PORTAL_PHYSICS);
             }
             ModNetwork.broadcastStory(server);
             if (next >= checkpoints.size()) {
