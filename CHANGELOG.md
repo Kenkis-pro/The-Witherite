@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.1 Fix — final Story skins, portal-device removal, GLaDOS visuals and music update, Witherite equipment texture redesign
+
+### Witherite equipment texture redesign
+- **All 5 tools** (sword, pickaxe, axe, shovel, hoe) redesigned with new pixel-art silhouettes matching user-supplied references, recolored from cyan/teal to **purple** with wood/gold handles and deep purple outlines.
+- **Command variants** (command_witherite_*) receive subtle cyan accent pixels for an "enchanted" appearance.
+- **Armor item icons** (helmet, chestplate, leggings, boots) recolored from diamond teal to matching purple ramp.
+- **Armor layer textures** (`witherite_layer_1.png`, `witherite_layer_2.png`, 64×32) remapped from vanilla diamond armor palette to custom purple palette.
+- Build verified: `gradlew build` successful, jar size 8.19 MB.
+
 ## 1.3.1 Fix — final Story skins, portal-device removal, GLaDOS visuals and music update
 
 ### Final Story Mode skins (updated)

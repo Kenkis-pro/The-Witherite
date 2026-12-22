@@ -10,6 +10,7 @@ The Witherite expands the late game of CWSM: new ores and materials, powerful ge
 
 ## Features
 
+- **Witherite equipment redesigned (1.3.1)** — all tools (sword, pickaxe, axe, shovel, hoe), armor icons, and armor layer textures now use new purple pixel-art silhouettes matching user-supplied references, with wood/gold handles and deep purple outlines. Command variants get cyan accents.
 - **Witherite & Stormite** — new materials, blocks, ore, armor (stronger than netherite), tools and the **Stormbreaker** launcher.
 - **Witherite Apple** — permanent buffs and wither immunity that survive death.
 - **Enhanced Wither Storm** — summoned by replacing at least one base block with a Witherite Block in the summoning structure: 3 heads, ×3 health, faster evolution, a Witherite shield that needs 3 Formidi-Bombs, and extra bodies at phase 6 (up to 9 heads).
