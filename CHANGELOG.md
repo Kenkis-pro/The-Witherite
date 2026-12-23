@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 Fix — Command Witherite tools can damage CWSM Command Block
+
+- All 5 command variants (`command_witherite_sword`, `_pickaxe`, `_axe`, `_shovel`, `_hoe`) now implement Forge `canPerformAction` for CWSM's `WitherStormModToolActions.COMMAND_BLOCK_DAMAGE` (`command_block_damage`).
+- Registered all 5 tools in CWSM's `witherstormmod:command_block_tools` item tag (`data/witherstormmod/tags/items/command_block_tools.json`), matching CWSM's own command-block tool check.
+- Stats, crafting, models, and textures are unchanged.
+- Build verified: `gradlew build` successful; new classes and tag confirmed in `thewitherite-1.3.1.jar`.
+
 ## 1.3.1 Fix — final Story skins, portal-device removal, GLaDOS visuals and music update, Witherite equipment texture redesign
 
 ### Witherite equipment texture redesign

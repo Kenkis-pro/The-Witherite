@@ -1,6 +1,11 @@
 package com.thewitherite.registry;
 
 import com.thewitherite.WitheriteMod;
+import com.thewitherite.item.CommandWitheriteAxeItem;
+import com.thewitherite.item.CommandWitheriteHoeItem;
+import com.thewitherite.item.CommandWitheritePickaxeItem;
+import com.thewitherite.item.CommandWitheriteShovelItem;
+import com.thewitherite.item.CommandWitheriteSwordItem;
 import com.thewitherite.item.DebrisKeyItem;
 import com.thewitherite.item.HolidayGiftItem;
 import com.thewitherite.item.ReverseCommandBlockItem;
@@ -180,23 +185,23 @@ public final class ModItems {
     // command_block_book. Stronger stats, foiled look.
     // ------------------------------------------------------------------
     public static final RegistryObject<Item> COMMAND_SWORD = ITEMS.register("command_witherite_sword",
-            () -> new SwordItem(WitheriteTier.INSTANCE, 6, -2.0F,
+            () -> new CommandWitheriteSwordItem(WitheriteTier.INSTANCE, 6, -2.0F,
                     new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
     public static final RegistryObject<Item> COMMAND_PICKAXE = ITEMS.register("command_witherite_pickaxe",
-            () -> new PickaxeItem(WitheriteTier.INSTANCE, 4, -2.4F,
+            () -> new CommandWitheritePickaxeItem(WitheriteTier.INSTANCE, 4, -2.4F,
                     new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
     public static final RegistryObject<Item> COMMAND_AXE = ITEMS.register("command_witherite_axe",
-            () -> new AxeItem(WitheriteTier.INSTANCE, 8, -2.6F,
+            () -> new CommandWitheriteAxeItem(WitheriteTier.INSTANCE, 8, -2.6F,
                     new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
     public static final RegistryObject<Item> COMMAND_SHOVEL = ITEMS.register("command_witherite_shovel",
-            () -> new ShovelItem(WitheriteTier.INSTANCE, 4.5F, -2.6F,
+            () -> new CommandWitheriteShovelItem(WitheriteTier.INSTANCE, 4.5F, -2.6F,
                     new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
     public static final RegistryObject<Item> COMMAND_HOE = ITEMS.register("command_witherite_hoe",
-            () -> new HoeItem(WitheriteTier.INSTANCE, -2, 1.0F,
+            () -> new CommandWitheriteHoeItem(WitheriteTier.INSTANCE, -2, 1.0F,
                     new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
     public static final RegistryObject<Item> WITHERITE_HELMET = ITEMS.register("witherite_helmet",

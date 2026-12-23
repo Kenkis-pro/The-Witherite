@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "witherite:command_witherite_sword",
+    "witherite:command_witherite_pickaxe",
+    "witherite:command_witherite_axe",
+    "witherite:command_witherite_shovel",
+    "witherite:command_witherite_hoe"
+  ]
+}
