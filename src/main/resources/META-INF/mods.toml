@@ -10,6 +10,7 @@ displayName="${mod_name}"
 authors="${mod_authors}"
 credits="Created by MrKenkis. Addon for Cracker's Wither Storm Mod by nonamecrackers2, published with permission from nonamecrackers2. Wither Storm and CrackersLib are the property of their respective authors. Original music by MrKenkis."
 description='''${mod_description}'''
+logoFile="logo.png"
 
 [[dependencies.${mod_id}]]
     modId="forge"

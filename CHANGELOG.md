@@ -1,9 +1,9 @@
 # Changelog
 
-## 1.3.1 Fix — old project icon removed and credits cleanup
+## 1.3.1 Fix — new project icon and credits cleanup
 
-- Removed the old project icon (`src/main/resources/logo.png`) and its `logoFile` entry from `mods.toml`; a new icon will be supplied separately.
-- Rebuilt jars contain no `logo.png`.
+- Added a new 256×256 project icon (`src/main/resources/logo.png`, 93,812 bytes): a square crop of the supplied in-game screenshot centered on the Witherite block, and restored `logoFile="logo.png"` in `mods.toml`.
+- Removed the old project icon from the current tree and rebuilt jars; the old icon remains only in git history.
 - **MrKenkis** is now listed as the sole author/creator across `mods.toml`, `gradle.properties`, `LICENSE.txt`, `CREDITS.txt`, `README.md`, `TESTING.md` and `discord/README.md`.
 
 ## 1.3.1 Fix — Command Witherite tools can damage CWSM Command Block
