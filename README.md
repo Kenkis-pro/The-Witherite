@@ -55,7 +55,6 @@ Works in singleplayer and on dedicated servers.
 - **nonamecrackers2** — author of [Cracker's Wither Storm Mod](https://modrinth.com/mod/crackers-wither-storm-mod) and CrackersLib. Thank you for creating CWSM and for the permission to publish this addon: *"This is cool and go ahead"* (December 15, 2026).
 - This addon includes modified Wither Storm entity textures from CWSM, used with permission from nonamecrackers2.
 - **MrKenkis** — creator and author of The Witherite.
-- **Kenkis AI** — co-developer, code and original music (including the Story Mode score and the original lyrics of "You are free").
 - Minecraft Forge / Mojang.
 
 This is an unofficial addon: it is not affiliated with Mojang or the Minecraft Forge project, and CWSM/CrackersLib remain the property of nonamecrackers2.
@@ -82,4 +81,4 @@ All Rights Reserved — see [LICENSE.txt](LICENSE.txt). Third-party components (
 
 **Требования:** Minecraft 1.20.1, Forge 47.2.0+ (проверено на 47.4.28), Cracker's Wither Storm Mod 4.2.1+. CrackersLib уже встроен в `-all` jar CWSM, отдельно его ставить не нужно. Файл мода — `thewitherite-1.3.1.jar`.
 
-**Кредиты:** nonamecrackers2 — автор Cracker's Wither Storm Mod и CrackersLib; разрешение на публикацию аддона получено 15.12.2026 («This is cool and go ahead»). Некоторые текстуры сущностей Визер Шторм — изменённые текстуры из CWSM, используются с разрешения автора. Автор аддона — **MrKenkis**, соавтор и композитор — **Kenkis AI**. Лицензия аддона — All Rights Reserved.
+**Кредиты:** nonamecrackers2 — автор Cracker's Wither Storm Mod и CrackersLib; разрешение на публикацию аддона получено 15.12.2026 («This is cool and go ahead»). Некоторые текстуры сущностей Визер Шторм — изменённые текстуры из CWSM, используются с разрешения автора. Автор аддона — **MrKenkis**. Лицензия аддона — All Rights Reserved.

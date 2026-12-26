@@ -323,11 +323,10 @@ CRAFT_REVERSE → SUMMON_REVERSE → ACTIVATE_GLADOS → FAREWELL → COMPLETED`
 /give @s witherite:stormbreaker
 ```
 
-## Кредиты, логотип и вкладка «Духи»
+## Кредиты и вкладка «Духи»
 
-- В списке модов авторы: **MrKenkis**, соавтор и композитор — **Kenkis AI**,
-  кредиты CWSM — **nonamecrackers2**; лицензия — All Rights Reserved.
-- Обновлённый `logo.png` виден в списке модов и на странице проекта.
+- В списке модов автор: **MrKenkis**, кредиты CWSM — **nonamecrackers2**;
+  лицензия — All Rights Reserved.
 - Иконки: у обратного командного блока свой предмет и блок с «вывернутой»
   текстурой; у четырёх душ — четыре разных иконки (`reverse_soul_1..4`).
 - В креативе появилась отдельная вкладка **«Духи» / «Souls»** с четырьмя

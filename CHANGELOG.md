@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 Fix — old project icon removed and credits cleanup
+
+- Removed the old project icon (`src/main/resources/logo.png`) and its `logoFile` entry from `mods.toml`; a new icon will be supplied separately.
+- Rebuilt jars contain no `logo.png`.
+- **MrKenkis** is now listed as the sole author/creator across `mods.toml`, `gradle.properties`, `LICENSE.txt`, `CREDITS.txt`, `README.md`, `TESTING.md` and `discord/README.md`.
+
 ## 1.3.1 Fix — Command Witherite tools can damage CWSM Command Block
 
 - All 5 command variants (`command_witherite_sword`, `_pickaxe`, `_axe`, `_shovel`, `_hoe`) now implement Forge `canPerformAction` for CWSM's `WitherStormModToolActions.COMMAND_BLOCK_DAMAGE` (`command_block_damage`).
@@ -109,8 +115,8 @@
 
 ### Highlights
 
-- **Author and credits** — the mod is now credited to **MrKenkis**, with **Kenkis AI** as co-developer and **nonamecrackers2** for Cracker's Wither Storm Mod.
-- **New item icons and logo** — a refreshed project logo and four evolving Reverse Storm soul icons.
+- **Author and credits** — the mod is credited to **MrKenkis**, with **nonamecrackers2** for Cracker's Wither Storm Mod.
+- **New item icons** — four evolving Reverse Storm soul icons.
 - **Reverse Command Block** — now looks like an inverted command block and actually reverses commands when powered next to a command block: `summon` ↔ `kill`, `time set day` ↔ `time set night`, `give` ↔ `clear`, `weather clear` ↔ `weather thunder`, and more.
 - **Reverse Wither Storm** — a dedicated `witherite:witherite_wither_storm` entity. Within 100 blocks of another storm it writes and runs the `kill @e[type=#witherite:reverse_storm_targets,tag=!witherite_reverse,limit=1,sort=nearest,distance=..100]` command (a type tag covering both storm types), then folds itself into a soul when every storm is dead.
 - **Souls tab** — four soul phases with unique icons. A soul is bound to its owner, can be placed to summon a Reverse Storm, evolves as it devours storms, and returns to its owner like a bound weapon.

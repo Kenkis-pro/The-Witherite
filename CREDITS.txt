@@ -4,7 +4,6 @@ The Witherite, for CWSM — Credits
 Authors
 -------
 MrKenkis — creator and author of The Witherite.
-Kenkis AI — co-developer (code, design and original music).
 
 GitHub: https://github.com/Kenkis-pro/The-Witherite
 
@@ -35,7 +34,7 @@ Assets notice:
 Original music
 --------------
 All six music tracks shipped with this addon were composed specifically
-for The Witherite by MrKenkis and Kenkis AI:
+for The Witherite by MrKenkis:
 
   - witherite_dimension      (ambient theme, 90 s)
   - witherite_storm          (storm theme, 80 s)

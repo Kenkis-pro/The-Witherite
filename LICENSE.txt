@@ -1,5 +1,5 @@
 The Witherite, for CWSM
-Copyright (c) 2026 MrKenkis (GitHub: Kenkis-pro) and Kenkis AI. All Rights Reserved.
+Copyright (c) 2026 MrKenkis (GitHub: Kenkis-pro). All Rights Reserved.
 
 No part of this mod's original code or assets may be copied, modified,
 redistributed, or republished in any form without prior written permission
