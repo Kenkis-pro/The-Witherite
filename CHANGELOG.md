@@ -5,6 +5,7 @@
 - Added a new 256×256 project icon (`src/main/resources/logo.png`, 93,812 bytes): a square crop of the supplied in-game screenshot centered on the Witherite block, and restored `logoFile="logo.png"` in `mods.toml`.
 - Removed the old project icon from the current tree and rebuilt jars; the old icon remains only in git history.
 - **MrKenkis** is now listed as the sole author/creator across `mods.toml`, `gradle.properties`, `LICENSE.txt`, `CREDITS.txt`, `README.md`, `TESTING.md` and `discord/README.md`.
+- `README.md` and `CREDITS.txt` now accurately document AI-assisted development of parts of the code, text/localization and deterministic asset/music generator scripts; textures are procedurally produced by code, not image-generation models. Modrinth disclosures verified: `ai_content` (code, assets, text) and `ai_functionality`.
 
 ## 1.3.1 Fix — Command Witherite tools can damage CWSM Command Block
 

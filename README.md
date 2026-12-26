@@ -55,6 +55,7 @@ Works in singleplayer and on dedicated servers.
 - **nonamecrackers2** — author of [Cracker's Wither Storm Mod](https://modrinth.com/mod/crackers-wither-storm-mod) and CrackersLib. Thank you for creating CWSM and for the permission to publish this addon: *"This is cool and go ahead"* (December 15, 2026).
 - This addon includes modified Wither Storm entity textures from CWSM, used with permission from nonamecrackers2.
 - **MrKenkis** — creator and author of The Witherite.
+- **AI-assisted development** — parts of the code, text/localization, and the deterministic scripts that procedurally generate pixel-art textures and synthesized music were developed with AI assistance; the mod's concept, direction, selection, editing, testing and assembly are by MrKenkis. Textures are produced deterministically by code, not by image-generation models. AI assistance is disclosed on Modrinth (AI content: code, assets, text; AI functionality).
 - Minecraft Forge / Mojang.
 
 This is an unofficial addon: it is not affiliated with Mojang or the Minecraft Forge project, and CWSM/CrackersLib remain the property of nonamecrackers2.
@@ -81,4 +82,4 @@ All Rights Reserved — see [LICENSE.txt](LICENSE.txt). Third-party components (
 
 **Требования:** Minecraft 1.20.1, Forge 47.2.0+ (проверено на 47.4.28), Cracker's Wither Storm Mod 4.2.1+. CrackersLib уже встроен в `-all` jar CWSM, отдельно его ставить не нужно. Файл мода — `thewitherite-1.3.1.jar`.
 
-**Кредиты:** nonamecrackers2 — автор Cracker's Wither Storm Mod и CrackersLib; разрешение на публикацию аддона получено 15.12.2026 («This is cool and go ahead»). Некоторые текстуры сущностей Визер Шторм — изменённые текстуры из CWSM, используются с разрешения автора. Автор аддона — **MrKenkis**. Лицензия аддона — All Rights Reserved.
+**Кредиты:** nonamecrackers2 — автор Cracker's Wither Storm Mod и CrackersLib; разрешение на публикацию аддона получено 15.12.2026 («This is cool and go ahead»). Некоторые текстуры сущностей Визер Шторм — изменённые текстуры из CWSM, используются с разрешения автора. Автор аддона — **MrKenkis**. Лицензия аддона — All Rights Reserved. **ИИ-ассистирование:** часть кода, текстов/локализации и детерминированных скриптов, процедурно генерирующих пиксель-арт и синтезированную музыку, разработана с помощью ИИ-ассистента; идея, направление, отбор, правки, тестирование и сборка — MrKenkis. Текстуры отрисовываются детерминированным кодом, а не картинными ИИ-моделями. Раскрытие указано на Modrinth (AI content: code, assets, text; AI functionality).

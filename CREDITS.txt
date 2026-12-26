@@ -59,6 +59,15 @@ lyrics, models, textures or other assets are included in this mod —
 all Story Mode setpieces, gels, the GLaDOS core and their textures are
 built and drawn from scratch for The Witherite.
 
+AI assistance
+-------------
+Parts of the code, text/localization, and the deterministic scripts that
+procedurally generate pixel-art textures and synthesized music were developed
+with AI assistance. The mod's concept, direction, selection, editing, testing
+and assembly are by MrKenkis. Textures are produced deterministically by code,
+not by image-generation models. AI assistance is disclosed on Modrinth
+(AI content: code, assets, text; AI functionality).
+
 Minecraft & Forge
 -----------------
 Minecraft is a trademark of Mojang Studios / Microsoft.
